@@ -1,3 +1,13 @@
+import java.net.URI
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -11,8 +21,8 @@ android {
         applicationId = "com.nrlartt.platform"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -56,6 +66,54 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+// Reuse the published articles so the in-app and website legal text ship from the same source.
+@CacheableTask
+abstract class BundleLegalDocuments : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val pages: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun bundle() {
+        val output = outputDirectory.dir("legal").get().asFile
+        output.mkdirs()
+        val canonicalLink = Regex("<link rel=\"canonical\" href=\"(https://[^\"]+)\"")
+        val legalArticle = Regex("""<article\b[^>]*>(.*?)</article>""", RegexOption.DOT_MATCHES_ALL)
+        val href = Regex("href=\"([^\"]+)\"")
+
+        pages.files.forEach { page ->
+            val html = page.readText()
+            val canonical = canonicalLink.find(html)?.groupValues?.get(1)
+                ?: error("No canonical HTTPS URL in ${page.name}")
+            val article = legalArticle.find(html)?.groupValues?.get(1)?.trim()
+                ?: error("No legal article in ${page.name}")
+            val uri = URI.create(canonical)
+            val resolved = href.replace(article) { match ->
+                val link = uri.resolve(match.groupValues[1])
+                require(link.scheme == "https") { "Legal documents must link to HTTPS pages: ${page.name}" }
+                "href=\"$link\""
+            }
+            output.resolve(page.name).writeText(resolved)
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val taskName = "bundle${variant.name.replaceFirstChar { it.uppercaseChar() }}LegalDocuments"
+        val bundle = tasks.register<BundleLegalDocuments>(taskName) {
+            pages.from(
+                rootProject.layout.projectDirectory.file("site/privacy.html"),
+                rootProject.layout.projectDirectory.file("site/terms.html"),
+            )
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(bundle, BundleLegalDocuments::outputDirectory)
     }
 }
 

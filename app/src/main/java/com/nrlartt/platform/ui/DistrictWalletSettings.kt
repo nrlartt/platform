@@ -152,6 +152,7 @@ internal fun SettingsScreen(
 ) {
     ScreenColumn {
         ScreenTitle("Settings")
+        LegalSettingsPanel()
         PanelCard {
             SectionTitle("Wallpaper and weather")
             Text("${WallpaperStyle.fromKey(settings.effectiveTheme).title} · Local weather ${if (settings.localWeatherEnabled) "on" else "off"}",
