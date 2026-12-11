@@ -58,9 +58,12 @@ def build(preview: bool) -> None:
                 webp(RELEASE_MEDIA / f"{screen}.png", media / f"{screen}.webp", 780)
 
         demo = RELEASE_MEDIA / "platform-demo.mp4"
+        captions = RELEASE_MEDIA / "platform-demo.en.vtt"
         poster = RELEASE_MEDIA / "demo-poster.png"
         if demo.is_file():
             shutil.copyfile(demo, media / demo.name)
+            if captions.is_file():
+                shutil.copyfile(captions, media / captions.name)
             if poster.is_file():
                 webp(poster, media / "demo-poster.webp", 1440)
             else:
@@ -75,7 +78,9 @@ def build(preview: bool) -> None:
             "gallery": any(screens[screen] for screen in ("radar", "studio", "district")),
             **screens,
         }
-        (stage / "index.html").write_text(render_sections(template, sections), encoding="utf-8")
+        rendered = render_sections(template, sections)
+        rendered = render_sections(rendered, {"captions": demo.is_file() and captions.is_file()})
+        (stage / "index.html").write_text(rendered, encoding="utf-8")
 
         if DISTRIBUTION.resolve() != SITE / "dist":
             raise ValueError("The build output must be the site's dist directory")

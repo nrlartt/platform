@@ -2,7 +2,7 @@
 
 Run `python site/build.py` from the repository root with Pillow installed. The build reads the signed Android package at `.release/v<version>/platform-v<version>.apk` and writes a static site to `site/dist/`. It also creates `.release/platform-media/Platform-Site.zip` for distribution.
 
-Place current Android screenshots in `.release/platform-media/` as `home.png`, `radar.png`, `studio.png`, or `district.png`. Put the demonstration video there as `platform-demo.mp4` and its cover image as `demo-poster.png`. The site links to the screenshots and video when they are available.
+Place current Android screenshots in `.release/platform-media/` as `home.png`, `radar.png`, `studio.png`, or `district.png`. Put the demonstration video there as `platform-demo.mp4`, its cover image as `demo-poster.png`, and its English captions as `platform-demo.en.vtt`. The site includes each asset when available.
 
 Run `python site/build.py --preview` to build without a signed Android package. Then run `python -m http.server 8765 --directory site/dist` and open <http://localhost:8765/>.
 

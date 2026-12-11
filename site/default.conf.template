@@ -18,6 +18,13 @@ server {
         try_files $uri =404;
     }
 
+    location = /media/platform-demo.en.vtt {
+        types { }
+        default_type text/vtt;
+        expires -1;
+        try_files $uri =404;
+    }
+
     location / {
         expires -1;
         try_files $uri $uri/ =404;

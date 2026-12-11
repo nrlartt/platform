@@ -1,72 +1,107 @@
 # Platform
 
-![Platform, live Solana markets on Android](brand/platform-banner.svg)
+[![Platform, live Solana markets on Android](brand/platform-banner.svg)](https://platform-web-production-52eb1c43.up.railway.app/)
 
-Platform brings live Solana markets to Android. Its interactive skyline maps featured liquidity pools to buildings, while Radar and My District give you a faster way to inspect and follow pools.
+**See what is moving on Solana from your Android home screen.** Platform turns liquidity pools into a live 3D skyline. Tap a tower to inspect its pool, use Radar to find market activity, and save the pools you follow to My District.
 
-[Product site](https://platform-web-production-52eb1c43.up.railway.app/) · [Download Android APK](https://github.com/nrlartt/platform/releases/download/v1.0.1/platform-v1.0.1.apk) · [Watch demo](https://platform-web-production-52eb1c43.up.railway.app/#demo) · [Market API](https://platform-api-production-cffd3f9a.up.railway.app/health)
+[Download the signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.1/platform-v1.0.1.apk) · [Watch the 1:50 demo](https://platform-web-production-52eb1c43.up.railway.app/#demo) · [Release notes and checksums](https://github.com/nrlartt/platform/releases/tag/v1.0.1) · [dApp Store package](https://github.com/nrlartt/platform/releases/download/v1.0.1/Platform-dApp-Store.zip)
 
-## What you can do
+## A look around
 
-- Apply a live skyline to the home or lock screen, where supported. Tower height follows 24-hour volume, footprint follows liquidity, and windows reflect price movement. Tap a building to inspect its pool.
-- Pin the Platform Radar widget for a view of market breadth and the leading pool. Open Radar for ranked and searchable pools, hourly charts, and recent activity.
-- Save a watchlist in My District and sign it with Mobile Wallet Adapter. Editing the watchlist invalidates its signature. Use Devnet for testing, or select Mainnet in Settings for an eligible wallet.
-- Choose a wallpaper collection or let local weather and solar time influence the city. Four styles can be previewed freely and applied with a verified Seeker Genesis Token or SKR balance.
-
-## Install
-
-Install the signed Platform APK from [Releases](https://github.com/nrlartt/platform/releases/latest) on Android 8.0+ with OpenGL ES 3.0. For the Devnet wallet flow, install [Solana Mobile Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1) on an emulator, then open **My District** in Platform. Add a pool to your watchlist, connect the test wallet, and approve the district message. No SOL is needed to sign a message.
-
-## Screenshots
-
-| Skyline | Radar | Wallpaper Studio | My District |
+| Android home screen | Radar Alpha | Wallpaper Studio | My District |
 | --- | --- | --- | --- |
-| ![Platform skyline](docs/screenshots/skyline.webp) | ![Platform Radar](docs/screenshots/radar.webp) | ![Platform wallpaper studio](docs/screenshots/studio.webp) | ![Platform My District](docs/screenshots/district.webp) |
+| <img src="docs/screenshots/home.webp" width="210" alt="Platform live skyline and Radar widget on the Android home screen"> | <img src="docs/screenshots/radar.webp" width="210" alt="Radar Alpha shows recent pool activity and liquidity"> | <img src="docs/screenshots/studio.webp" width="210" alt="Porcelain Dawn wallpaper preview and style controls"> | <img src="docs/screenshots/district.webp" width="210" alt="My District watchlist signed with a Solana Devnet wallet"> |
 
-## Local development
+- **Live wallpaper.** Tower height follows 24-hour trading volume, footprint follows liquidity, and window color follows price movement. Tap a tower in the app or live wallpaper to open its exact pool. New pools get visible scaffolding, and watched pools can show a violet rooftop light. **Settings → Reduce motion** keeps the scene still while signals remain available in the City list.
+- **Radar and widget.** Alpha groups a shortlist by recent activity, with the observed metrics behind each signal. Explore ranks movers, new pools and activity, and searches by symbol, name, token mint or pool address. The Android widget shows market breadth, the highest-volume pool and the snapshot time. Its title opens Radar and its pool row opens the matching chart.
+- **Pool details and My District.** Inspect hourly closes, liquidity, trading activity and available risk fields. Copy full addresses to verify a pool elsewhere or share an attributed pool card. Save pools in My District and sign the current watchlist from your Solana wallet.
 
-Use JDK 21, Android SDK Platform 37.0, and Node.js 22.18 or newer. Platform’s native Kotlin and Jetpack Compose foundation was scaffolded with the Solana Mobile CLI using the [official `kotlin-compose-minimal` template](https://github.com/solana-mobile/templates/tree/44efac78c3391a896c84e4521917995bc7f057cf/mobile/kotlin-compose-minimal). To generate a reference copy of that template in a separate directory:
+## Install and try the wallet flow
+
+Use an Android 8.0+ device with OpenGL ES 3.0. The release was tested on an Android 15 emulator. Download the [signed Platform APK](https://github.com/nrlartt/platform/releases/download/v1.0.1/platform-v1.0.1.apk) and, for emulator testing, `fakewallet-v1-release.apk` from the [official Fake Wallet release](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Install them through your emulator or with `adb`:
 
 ```sh
-npx solana-mobile@latest create platform-starter -t kotlin-compose-minimal --skip-git --skip-install --skip-init
+adb install fakewallet-v1-release.apk
+adb install -r platform-v1.0.1.apk
 ```
 
-To run Platform itself, clone this repository and start the market proxy:
+1. Open **Platform**, let the first snapshot load, then tap a tower or select a pool in **Radar**. In pool details, tap **Add to district**.
+2. Open **District → Connect wallet** and approve the Devnet connection in Fake Wallet. Initialize a test account in Fake Wallet first if prompted.
+3. Tap **Sign my district** and approve the message. The watchlist shows **Signed**. Editing the list clears the signature. A watchlist message can be signed with an unfunded test account.
+4. Open **Styles → Set as wallpaper** and apply a style with the Android picker. Return to **City → Add Radar widget** and confirm the launcher prompt.
+
+Keep **Devnet** selected for Fake Wallet. On a physical Android device, you can select **Mainnet** under **Settings → Wallet network** and connect a compatible Solana wallet. The app’s optional on-chain memo flow previews the network fee before requesting approval. See the [walkthrough](docs/demo-script.md), [release checklist](docs/release-checklist.md) and [device compatibility](https://wallets.solanamobile.com/).
+
+## Wallpaper Studio
+
+Choose **Platform Violet**, **Golden Harbor**, **Blueprint**, **Midnight**, **Neon Night** or **Porcelain Dawn**. Style changes apply to the preview and any active Platform live wallpaper. Availability on the lock screen and launcher tap behavior depend on the device.
+
+The **Seeker collection** contains **Pacific Coast**, **Alpine Lake**, **Aurora Fjord** and **Eclipse Atlas**. Anyone can preview them. Applying one requires a verified Seeker Genesis Token or a positive SKR balance in the connected wallet. Both checks appear in **Settings → Seeker perks**.
+
+**Local weather** adapts lighting and visual effects to conditions and solar times in a selected city. Find a city by name or use approximate location when prompted. **Forget saved area** clears the stored area. The app leaves the selected style’s sky in place when weather is unavailable. Weather data is provided by Open-Meteo and city names by GeoNames. The free Open-Meteo service is intended for evaluation and noncommercial use. [Open-Meteo licensing](https://open-meteo.com/en/licence) · [GeoNames](https://www.geonames.org/)
+
+## Run from source
+
+Use JDK 21, Android SDK Platform 37.0, and Node.js 22.18 or newer. The native Kotlin and Jetpack Compose foundation was scaffolded with `npx solana-mobile@latest create` and the [official `kotlin-compose-minimal` template](https://github.com/solana-mobile/templates/tree/44efac78c3391a896c84e4521917995bc7f057cf/mobile/kotlin-compose-minimal).
+
+Clone the repository and start the Node proxy:
 
 ```sh
-cd proxy
+git clone https://github.com/nrlartt/platform.git
+cd platform/proxy
 npm ci
 cp .env.example .env
 npm start
 ```
 
-`proxy/.env.example` lists the optional CoinGecko credentials. Fill in one key in the ignored `proxy/.env` file, or leave both blank to use public market endpoints. Never put a key in Android resources or the repository. On Windows use `Copy-Item .env.example .env`.
+On Windows, use `Copy-Item .env.example .env`. The [environment template](proxy/.env.example) accepts `COINGECKO_API_KEY` for a paid key or `COINGECKO_DEMO_API_KEY` for a Demo key. Leaving both blank uses public GeckoTerminal pool data and public CoinGecko global data. Store production credentials in the host’s secret store. The Android client receives the proxy URL and market data.
 
-From the repository root in another terminal:
+In a second terminal, from the repository root:
 
 ```sh
 ./gradlew assembleDebug testDebugUnitTest
-adb install app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The emulator debug build uses `http://10.0.2.2:8787`. A release uses the deployed HTTPS API. Set `PLATFORM_PROXY_URL` to use a different HTTPS host. On Windows, `scripts/release.ps1` builds the signed release and stores the signing key under the current user’s local application data.
+Use `gradlew.bat` in PowerShell. The debug APK reaches the host at `http://10.0.2.2:8787` from the emulator. Release builds use HTTPS. Set `PLATFORM_PROXY_URL` before building to use a different HTTPS proxy. On Windows, `scripts/release.ps1` builds a signed APK using the private signing key stored under the current user’s local application data.
 
-The proxy supports Node, Railway, and Cloudflare Workers. Set `COINGECKO_API_KEY` or `COINGECKO_DEMO_API_KEY` as a server-side secret when deploying. Run `npm run check` and `npm test` in `proxy/` to verify the server.
+The proxy runs as a Node service on Railway or as a Cloudflare Worker. Run `npm run check` and `npm test` from `proxy/`. For site builds, signing and store distribution, see the [website build guide](site/README.md), [release checklist](docs/release-checklist.md) and [Publisher Portal instructions](docs/publisher-portal.md).
 
 ## How CoinGecko API is used
 
-Platform uses CoinGecko pool, search, trades, token information, and hourly OHLCV endpoints. Ranked and new pools drive the city and Radar. Pool liquidity and volume determine tower geometry, and price changes determine window colors. When the primary pool chart is unavailable, Platform can display separately labeled aggregate coin candles. Each market surface attributes the provider that supplied its data. [CoinGecko API reference](https://docs.coingecko.com/reference/endpoint-overview)
+| Data | Endpoint | What it powers |
+| --- | --- | --- |
+| Trending, new and ranked Solana pools | `/onchain/networks/solana/trending_pools`, `/new_pools`, `/pools` | Featured towers, construction scaffolds, market breadth and Radar’s pool catalog. |
+| Filtered pools | `/onchain/pools/megafilter` | Additional qualifying pools when the configured plan supports the endpoint. |
+| Pool search and lookup | `/onchain/search/pools`, `/onchain/networks/solana/tokens/{address}/pools` | Finds matches beyond the cached catalog and resolves selected or watched pools. |
+| Token information and sampled trades | `/onchain/networks/solana/tokens/{address}/info`, `/onchain/networks/solana/pools/{pool}/trades` | Available risk fields and recent large buys that can trigger a roof light. |
+| Price history | `/onchain/networks/solana/pools/{pool}/ohlcv/hour`, `/coins/{id}/ohlc` | Hourly pool closes, with an explicitly labeled aggregate coin chart when pool history is unavailable. |
+| Global market data | `/global`, `/global/fear_and_greed_chart` | Updates market sentiment and its accent tint independently of local weather. |
+
+The skyline uses up to 40 featured pools, and Radar’s catalog uses up to 120. Alpha uses fresh observations and labels saved data. The app saves the last valid city and Radar snapshots on disk. The proxy caches city data for 90 seconds, the catalog for three minutes and token metadata for 30 minutes. The wallpaper, widget, Radar, charts and shared pool cards credit the providers for the metrics they display. [Live city response](https://platform-api-production-cffd3f9a.up.railway.app/city) · [CoinGecko API reference](https://docs.coingecko.com/reference/endpoint-overview) · [Attribution guide](https://brand.coingecko.com/resources/attribution-guide)
 
 ## How Solana Mobile is used
 
-Platform uses Seeker Connect with Mobile Wallet Adapter to authorize a wallet and sign a district message on Android. Mainnet checks verify the connected address’s Seeker Genesis Token or SKR eligibility. A separate optional memo flow previews the fee before asking a wallet to send an on-chain transaction. The API publishes Digital Asset Links for the release certificate. [Solana Mobile documentation](https://docs.solanamobile.com/android-native/using_mobile_wallet_adapter)
+- **Wallet authorization.** Seeker Connect uses Mobile Wallet Adapter to connect a supported Android wallet and approve messages. My District stores a signature for the current watchlist, account and selected network on the device. The production API publishes Digital Asset Links for Platform’s release certificate. [Mobile Wallet Adapter](https://docs.solanamobile.com/android-native/using_mobile_wallet_adapter) · [Digital Asset Links](https://platform-api-production-cffd3f9a.up.railway.app/.well-known/assetlinks.json)
+- **Seeker eligibility.** Platform reads Solana Mainnet account data to verify Seeker Genesis Token group and metadata pointers or an official SKR token balance. The checks control which styles can be applied. [Seeker Genesis Token](https://docs.solanamobile.com/solana-mobile-stack/seeker-genesis-token) · [SKR](https://docs.solanamobile.com/solana-mobile-stack/skr)
+- **Native Android surfaces.** A `WallpaperService` and the Compose preview share the OpenGL ES 3 renderer. Drawing pauses when the wallpaper is hidden. The widget uses Android’s AppWidget API, and WorkManager handles background refreshes.
 
-The live wallpaper uses Android’s `WallpaperService` and OpenGL ES 3. Weather comes from [Open-Meteo](https://open-meteo.com/en/licence) and is adapted to the scene. City names are from [GeoNames](https://www.geonames.org/). The free Open-Meteo service is intended for evaluation and noncommercial use.
+```mermaid
+flowchart LR
+    Markets[CoinGecko and GeckoTerminal] --> Proxy[Market proxy and cache]
+    Proxy --> Android[Android store and local snapshot]
+    Android --> City[3D skyline and live wallpaper]
+    Android --> Radar[Radar and home screen widget]
+    City --> Pool[Pool details and My District]
+    Radar --> Pool
+    Pool --> MWA[Seeker Connect and Mobile Wallet Adapter]
+    MWA --> Wallet[Solana wallet]
+```
+
+See the [architecture decisions](docs/decisions.md) and [model export notes](app/src/main/assets/models/README.md) for implementation details. In the app, **Settings → Legal** contains the full [privacy policy](https://platform-web-production-52eb1c43.up.railway.app/privacy.html) and [Terms of Service](https://platform-web-production-52eb1c43.up.railway.app/terms.html) for offline reading.
 
 ## Development timeline
 
-- **December 8, 2026:** Built the native wallpaper and 3D market scene, the server-side CoinGecko proxy, and the wallet-signed watchlist.
-- **December 9–10:** Added the Radar widget, searchable pool discovery, Alpha signals, weather-driven scenes, SKR and Seeker Genesis Token eligibility, and provider-specific credits.
-- **December 11:** Released Platform with its redesigned Android interface, new package identity, product site, and distribution assets. Version 1.0.1 adds offline access to the privacy policy and Terms of Service from Settings.
-
-See the [architecture decisions](docs/decisions.md) and [release checklist](docs/release-checklist.md).
+- **December 8, 2026.** Built the native wallpaper and 3D market scene, the CoinGecko proxy and wallet-signed watchlists.
+- **December 9–10.** Added the Radar widget, searchable pool discovery, Alpha signals, weather-driven scenes, SKR and Seeker Genesis Token eligibility, and provider-specific credits.
+- **December 11.** Released Platform with the redesigned Android interface, package identity, product site and distribution assets. Version 1.0.1 added offline access to the privacy policy and Terms of Service.
