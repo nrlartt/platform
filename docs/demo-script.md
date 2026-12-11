@@ -1,6 +1,6 @@
 # Platform walkthrough
 
-Watch the [Platform demo](https://platform-web-production-52eb1c43.up.railway.app/#demo), then follow these steps on a device or emulator with the [signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.1/platform-v1.0.1.apk). For the Devnet section, install [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1) and initialize a test account if prompted.
+Watch the [Platform demo](https://platformapp.up.railway.app/#demo), then follow these steps on a device or emulator with the [signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.2/platform-v1.0.2.apk). For the Devnet section, install [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1) and initialize a test account if prompted.
 
 | Time | Chapter | Follow along |
 | --- | --- | --- |

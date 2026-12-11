@@ -6,4 +6,6 @@ Place current Android screenshots in `.release/platform-media/` as `home.png`, `
 
 Run `python site/build.py --preview` to build without a signed Android package. Then run `python -m http.server 8765 --directory site/dist` and open <http://localhost:8765/>.
 
-To deploy with Railway, put the archive contents in a clean `dist/` directory alongside `Dockerfile`, `default.conf.template` and `railway.toml`. Run `railway up . --path-as-root --service platform-web` from that staging directory. Nginx uses the service's `PORT` and returns its health status at `/health`.
+To deploy the product site on Railway, put the archive contents in a clean `dist/` directory alongside `Dockerfile`, `default.conf.template` and `railway.toml`. From that staging directory run `railway up . --path-as-root --service platformapp-web`. The public origin is `https://platformapp.up.railway.app/`. Nginx uses the service's `PORT` and returns its health status at `/health`.
+
+The `redirect/` directory is a separate image for `platform-web`. It forwards legacy URLs to the product site, preserving paths and query strings. Deploy it from that directory using `railway up . --path-as-root --service platform-web`.

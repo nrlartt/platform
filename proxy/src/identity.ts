@@ -15,7 +15,7 @@ const home = `<!doctype html>
 <img src="/icon.webp" width="48" height="48" alt="">
 <h1>Platform</h1>
 <p>Live Solana markets on Android, from the home screen to the pool chart.</p>
-<p><a href="https://platform-web-production-52eb1c43.up.railway.app/">Platform for Android</a></p>
+<p><a href="https://platformapp.up.railway.app/">Platform for Android</a></p>
 <p>Data by CoinGecko</p>
 </main>
 </body>

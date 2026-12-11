@@ -29,7 +29,7 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 
-private const val PLATFORM_WEBSITE = "https://platform-web-production-52eb1c43.up.railway.app"
+private const val PLATFORM_WEBSITE = "https://platformapp.up.railway.app"
 
 private enum class LegalDocument(val title: String, val fileName: String) {
     Privacy("Privacy Policy", "privacy.html"),

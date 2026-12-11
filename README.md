@@ -1,10 +1,10 @@
 # Platform
 
-[![Platform, live Solana markets on Android](brand/platform-banner.svg)](https://platform-web-production-52eb1c43.up.railway.app/)
+[![Platform, live Solana markets on Android](brand/platform-banner.svg)](https://platformapp.up.railway.app/)
 
 **See what is moving on Solana from your Android home screen.** Platform turns liquidity pools into a live 3D skyline. Tap a tower to inspect its pool, use Radar to find market activity, and save the pools you follow to My District.
 
-[Download the signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.1/platform-v1.0.1.apk) · [Watch the 1:50 demo](https://platform-web-production-52eb1c43.up.railway.app/#demo) · [Release notes and checksums](https://github.com/nrlartt/platform/releases/tag/v1.0.1) · [dApp Store package](https://github.com/nrlartt/platform/releases/download/v1.0.1/Platform-dApp-Store.zip)
+[Download the signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.2/platform-v1.0.2.apk) · [Watch the 1:50 demo](https://platformapp.up.railway.app/#demo) · [Release notes and checksums](https://github.com/nrlartt/platform/releases/tag/v1.0.2) · [dApp Store package](https://github.com/nrlartt/platform/releases/download/v1.0.2/Platform-dApp-Store.zip)
 
 ## A look around
 
@@ -18,11 +18,11 @@
 
 ## Install and try the wallet flow
 
-Use an Android 8.0+ device with OpenGL ES 3.0. The release was tested on an Android 15 emulator. Download the [signed Platform APK](https://github.com/nrlartt/platform/releases/download/v1.0.1/platform-v1.0.1.apk) and, for emulator testing, `fakewallet-v1-release.apk` from the [official Fake Wallet release](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Install them through your emulator or with `adb`:
+Use an Android 8.0+ device with OpenGL ES 3.0. The release was tested on an Android 15 emulator. Download the [signed Platform APK](https://github.com/nrlartt/platform/releases/download/v1.0.2/platform-v1.0.2.apk) and, for emulator testing, `fakewallet-v1-release.apk` from the [official Fake Wallet release](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Install them through your emulator or with `adb`:
 
 ```sh
 adb install fakewallet-v1-release.apk
-adb install -r platform-v1.0.1.apk
+adb install -r platform-v1.0.2.apk
 ```
 
 1. Open **Platform**, let the first snapshot load, then tap a tower or select a pool in **Radar**. In pool details, tap **Add to district**.
@@ -98,10 +98,10 @@ flowchart LR
     MWA --> Wallet[Solana wallet]
 ```
 
-See the [architecture decisions](docs/decisions.md) and [model export notes](app/src/main/assets/models/README.md) for implementation details. In the app, **Settings → Legal** contains the full [privacy policy](https://platform-web-production-52eb1c43.up.railway.app/privacy.html) and [Terms of Service](https://platform-web-production-52eb1c43.up.railway.app/terms.html) for offline reading.
+See the [architecture decisions](docs/decisions.md) and [model export notes](app/src/main/assets/models/README.md) for implementation details. In the app, **Settings → Legal** contains the full [privacy policy](https://platformapp.up.railway.app/privacy.html) and [Terms of Service](https://platformapp.up.railway.app/terms.html) for offline reading.
 
 ## Development timeline
 
 - **December 8, 2026.** Built the native wallpaper and 3D market scene, the CoinGecko proxy and wallet-signed watchlists.
 - **December 9–10.** Added the Radar widget, searchable pool discovery, Alpha signals, weather-driven scenes, SKR and Seeker Genesis Token eligibility, and provider-specific credits.
-- **December 11.** Released Platform with the redesigned Android interface, package identity, product site and distribution assets. Version 1.0.1 added offline access to the privacy policy and Terms of Service.
+- **December 11.** Released Platform with the redesigned Android interface, package identity, product site and distribution assets. Version 1.0.1 added offline legal documents. Version 1.0.2 moved the product and legal pages to `platformapp.up.railway.app`.

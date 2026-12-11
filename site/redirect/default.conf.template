@@ -1,0 +1,14 @@
+server {
+    listen ${PORT};
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location = /health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        return 308 https://platformapp.up.railway.app$request_uri;
+    }
+}
