@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="Platform, the market takes shape">
+  <defs>
+    <linearGradient id="background" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#10131C"/>
+      <stop offset="1" stop-color="#202239"/>
+    </linearGradient>
+    <radialGradient id="skyGlow">
+      <stop stop-color="#7262C1" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#7262C1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="blueprint" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#5A5577" stroke-opacity=".24" d="M0 48V0H48"/>
+    </pattern>
+    <pattern id="windows" width="13" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#C8BEFF" fill-opacity=".37" d="M2 3H7V12H2Z"/>
+    </pattern>
+    <clipPath id="diagram"><path d="M590 0H1200V600H590Z"/></clipPath>
+  </defs>
+  <path fill="url(#background)" d="M0 0H1200V600H0Z"/>
+  <ellipse cx="946" cy="297" rx="351" ry="297" fill="url(#skyGlow)"/>
+  <path fill="url(#blueprint)" d="M0 0H1200V600H0Z"/>
+  <g clip-path="url(#diagram)">
+    <path fill="none" stroke="#666283" stroke-opacity=".54"
+      d="M533 482 952 269 1306 447 885 657ZM599 451 950 630M664 417 1014 598M729 384 1079 565M795 350 1145 533M858 317 1210 501M924 284 1275 468M599 516 1015 301M664 549 1078 334M728 582 1144 366M793 613 1208 399"/>
+    <path fill="#383050" stroke="#B6A6FF" stroke-opacity=".6" d="M651 475 949 320 1215 450 914 605Z"/>
+    <path fill="#171825" stroke="#6D639A" stroke-opacity=".6" d="M651 475V495L914 626V605ZM914 605V626L1215 470V450Z"/>
+    <path fill="#6A5DA8" d="M699 389 749 363 793 385 744 411Z"/>
+    <path fill="#373054" d="M699 389V471L744 494V411Z"/>
+    <path fill="#52467D" d="M744 411V494L793 468V385Z"/>
+    <path fill="url(#windows)" d="M744 415V490L791 465V390Z"/>
+    <path fill="#9380DE" d="M765 323 818 296 859 317 808 344Z"/>
+    <path fill="#494066" d="M765 323V462L808 484V344Z"/>
+    <path fill="#62558C" d="M808 344V484L859 457V317Z"/>
+    <path fill="url(#windows)" d="M809 348V480L857 455V322Z"/>
+    <path fill="#D0C1FE" d="M845 207 913 171 963 196 895 232Z"/>
+    <path fill="#60538C" d="M845 207V444L895 469V232Z"/>
+    <path fill="#8170BF" d="M895 232V469L963 434V196Z"/>
+    <path fill="url(#windows)" d="M847 211V441L893 465V236ZM897 237V465L961 432V202Z"/>
+    <path fill="#9F8DFA" d="M950 276 1009 246 1053 268 995 299Z"/>
+    <path fill="#453B69" d="M950 276V468L995 491V299Z"/>
+    <path fill="#66549D" d="M995 299V491L1053 462V268Z"/>
+    <path fill="url(#windows)" d="M997 304V488L1051 459V273Z"/>
+    <path fill="#72B5B6" d="M1029 352 1091 320 1135 342 1073 374Z"/>
+    <path fill="#365260" d="M1029 352V445L1073 468V374Z"/>
+    <path fill="#487683" d="M1073 374V468L1135 436V342Z"/>
+    <path fill="url(#windows)" d="M1075 378V464L1133 434V347Z"/>
+    <path fill="#A291E5" d="M842 380 894 354 942 378 891 405Z"/>
+    <path fill="#4D426E" d="M842 380V504L891 529V405Z"/>
+    <path fill="#655696" d="M891 405V529L942 503V378Z"/>
+    <path fill="url(#windows)" d="M893 410V525L940 501V383Z"/>
+    <path fill="none" stroke="#B6A6FF" stroke-opacity=".8" stroke-width="1.5" d="M909 149V103H1096M1087 102H1105M1096 93V112M733 354V247H678"/>
+    <circle cx="909" cy="148" r="5" fill="#D0C1FE"/>
+    <circle cx="733" cy="355" r="4" fill="#B6A6FF"/>
+  </g>
+  <g font-family="Manrope, Segoe UI, sans-serif">
+    <path fill="#B6A6FF" d="M88 180H119V185H88Z"/>
+    <text x="88" y="292" fill="#F6F2FF" font-size="115" font-weight="800" letter-spacing="-8">Platform</text>
+    <text x="94" y="358" fill="#D1C6FF" font-size="39" font-weight="500" letter-spacing="-1">The market takes shape.</text>
+    <text x="95" y="418" fill="#B5B8C8" font-size="18" font-weight="700" letter-spacing="3.6">LIVE SOLANA MARKETS</text>
+  </g>
+</svg>

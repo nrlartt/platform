@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="platform_widget_name">Platform Radar</string>
+    <string name="platform_widget_description">Solana pool activity and a direct shortcut to Market Radar.</string>
+    <string name="platform_widget_brand">Platform</string>
+    <string name="platform_widget_breadth">↑ %1$d  ↓ %2$d</string>
+    <string name="platform_widget_breadth_description">Over 24 hours, %1$d rising and %2$d falling</string>
+    <string name="platform_widget_top_pool">LEADER</string>
+    <string name="platform_widget_no_pool">Open Radar</string>
+    <string name="platform_widget_credit_coin">Powered by CoinGecko API</string>
+    <string name="platform_widget_credit_gt">Powered by GeckoTerminal</string>
+    <string name="platform_widget_credit_coin_short">CoinGecko API</string>
+    <string name="platform_widget_credit_gt_short">GeckoTerminal</string>
+    <string name="platform_widget_credit_separator">·</string>
+    <string name="platform_widget_arrow">↗</string>
+    <string name="platform_widget_empty">—</string>
+</resources>

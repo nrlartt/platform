@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="platform_wallpaper_description">Live Solana markets by Platform. Data by CoinGecko.</string>
+    <string name="platform_wallpaper_picker_unavailable">Android could not open the live wallpaper picker.</string>
+    <string name="platform_wallpaper_applied_both">Platform is active on the home and lock screens.</string>
+    <string name="platform_wallpaper_applied_lock">Platform is active on the lock screen.</string>
+    <string name="platform_wallpaper_applied_home">Platform is active on the home screen. A separate lock screen wallpaper is set.</string>
+    <string name="platform_wallpaper_applied_shared">Platform is active on the home screen. Android reports no separate lock screen wallpaper.</string>
+</resources>

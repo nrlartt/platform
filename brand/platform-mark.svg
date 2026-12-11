@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Platform">
+  <path fill="#181E2A" d="M0 0H108V108H0Z"/>
+  <path fill="#10131C" d="M0 108V81L108 27V108Z"/>
+  <path fill="none" stroke="#30364C" stroke-width=".45" d="M0 27H108M0 81H108M27 0V108M81 0V108"/>
+  <path fill="#38315F" d="M33 77 42 84 59 80V70L66 68 79 57V42L74 35 60 29Z"/>
+  <path fill="#8273D0" d="M35 32 43 27H63L78 37V53L73 60 64 65 56 66V73L47 78Z"/>
+  <path fill="#B6A6FF" d="M35 32 43 27H63L78 37 71 42 58 32ZM47 60 54 55H61L66 51V47L71 51V56L62 63H47ZM35 76 47 76 56 71V76L47 81H35Z"/>
+  <path fill="#F6F2FF" fill-rule="evenodd" d="M35 32H59L71 40V55L60 63H47V75H35ZM47 43V52H57L60 50V45L57 43Z"/>
+  <path fill="#D1C6FF" d="M35 76H47V81H35Z"/>
+</svg>
