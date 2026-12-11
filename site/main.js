@@ -11,8 +11,8 @@ const scenes = {
   },
   aurora: {
     title: "Aurora Fjord",
-    description: "Jade aurora lights a northern fjord and its icy shore.",
-    alt: "Jade northern lights above a fjord in the Aurora Fjord wallpaper artwork",
+    description: "Northern lights over an icy fjord.",
+    alt: "Jade northern lights above a fjord",
   },
   eclipse: {
     title: "Eclipse Atlas",
@@ -29,6 +29,7 @@ const controls = [...document.querySelectorAll("[data-scene]")];
 for (const button of controls) {
   button.addEventListener("click", () => {
     const key = button.dataset.scene;
+    if (!Object.hasOwn(scenes, key)) return;
     const scene = scenes[key];
     image.src = `media/${key}.webp`;
     image.alt = scene.alt;

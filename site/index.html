@@ -1,30 +1,27 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131c">
-  <meta name="description" content="Platform maps live Solana liquidity pools into an interactive Android wallpaper. Inspect a pool, follow market activity, and keep a signed watchlist.">
-  <title>Platform — The market takes shape</title>
+  <meta name="theme-color" content="#171c26">
+  <meta name="description" content="Platform turns Solana liquidity pools into a live Android wallpaper. Explore pools, pin a Radar widget, and follow a wallet-signed watchlist.">
+  <title>Platform — A live Solana skyline for Android</title>
   <link rel="canonical" href="https://platform-web-production-52eb1c43.up.railway.app/">
-  <meta property="og:title" content="Platform — The market takes shape">
-  <meta property="og:description" content="See Solana liquidity pools as a live 3D skyline on your Android home screen.">
-  <meta property="og:image" content="https://platform-web-production-52eb1c43.up.railway.app/media/eclipse.webp">
+  <meta property="og:title" content="Platform — A live Solana skyline for Android">
+  <meta property="og:description" content="Solana pools become a city on your Android home screen.">
+  <meta property="og:image" content="https://platform-web-production-52eb1c43.up.railway.app/media/porcelain.webp">
   <link rel="icon" href="media/platform-mark.svg" type="image/svg+xml">
   <link rel="preload" href="media/manrope.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="main.js" defer></script>
 </head>
-<body>
+<body class="product">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="header">
+  <header class="header masthead">
     <div class="shell header-inner">
-      <a class="brand" href="#top">
-        <img src="media/platform-mark.svg" alt="" width="36" height="36">
-        <span>Platform</span>
-      </a>
+      <a class="brand" href="#top"><img src="media/platform-mark.svg" alt="" width="42" height="42"><span>Platform</span></a>
       <nav aria-label="Main navigation">
-        <a href="#experience">Features</a>
+        <a href="#experience">Market</a>
         <a href="#wallpapers">Wallpapers</a>
         <!-- optional:demo --><a href="#demo">Demo</a><!-- /optional:demo -->
       </nav>
@@ -33,118 +30,103 @@
   </header>
 
   <main id="main">
-    <section class="hero shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Live wallpaper for Android</p>
-        <h1 id="hero-title">The market<br>takes <em>shape.</em></h1>
-        <p class="intro">See Solana liquidity pools as a live 3D skyline. Tap a tower to inspect the pool, or keep market activity one tap away with Radar.</p>
-        <div class="actions">
-          <!-- optional:apk --><a class="button button-primary" href="media/platform.apk" download>Download for Android <span aria-hidden="true">↓</span></a><!-- /optional:apk -->
-          <a class="button button-ghost" href="#experience">Explore features <span aria-hidden="true">↘</span></a>
-        </div>
-        <p class="credit">Powered by <a href="https://www.coingecko.com/en/api/">CoinGecko API</a></p>
-      </div>
-      <figure class="hero-figure">
-        <div class="hero-art">
-          <img class="hero-landscape" src="media/eclipse.webp" alt="Bronze light on the horizon in the Eclipse Atlas wallpaper artwork" fetchpriority="high">
-          <!-- optional:home -->
-          <div class="device">
-            <img src="media/home.webp" width="780" height="1733" alt="Platform live wallpaper and Radar widget on an Android home screen" fetchpriority="high">
+    <section class="hero" aria-labelledby="hero-title">
+      <img class="hero-landscape" src="media/porcelain.webp" alt="" fetchpriority="high" width="1080" height="1920">
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <p class="eyebrow">Live wallpaper for Android</p>
+          <h1 id="hero-title">Solana, rendered <em>as a city.</em></h1>
+          <p class="intro">Every tower is a liquidity pool. Follow the market from your home screen, then tap a building to see what moved.</p>
+          <div class="actions">
+            <!-- optional:apk --><a class="button button-primary" href="media/platform.apk" download>Download for Android <span aria-hidden="true">↓</span></a><!-- /optional:apk -->
+            <!-- optional:demo --><a class="button button-glass" href="#demo"><span aria-hidden="true">▶</span> Watch the demo</a><!-- /optional:demo -->
           </div>
-          <!-- /optional:home -->
-        </div>
-        <figcaption>Wallpaper Studio <span aria-hidden="true">/</span> Eclipse Atlas artwork</figcaption>
-      </figure>
-    </section>
-
-    <section class="section shell" id="experience" aria-labelledby="experience-title">
-      <div class="section-heading">
-        <h2 id="experience-title">A closer look<br>at every pool.</h2>
-        <p>Trading volume shapes the height of each tower. Liquidity sets its footprint, and market direction changes the color. Tap a tower to see the measurements behind it.</p>
-      </div>
-      <div class="features">
-        <article class="feature">
-          <h3>Radar widget</h3>
-          <p>See how many pools are rising or falling, which leads in 24-hour volume, and when the snapshot was refreshed.</p>
-          <a class="text-link" href="#install">Add it to your home screen <span aria-hidden="true">↘</span></a>
-        </article>
-        <article class="feature">
-          <h3>Market Radar</h3>
-          <p>Explore activity signals and the liquidity behind them. Search by name, symbol, token mint, or pool address to find the exact pool.</p>
           <p class="credit">Powered by <a href="https://www.coingecko.com/en/api/">CoinGecko API</a></p>
-        </article>
-        <article class="feature">
-          <h3>My District</h3>
-          <p>Keep your pools in one watchlist. Connect a supported Solana wallet and sign a message to record ownership of your list.</p>
-          <a class="text-link" href="privacy.html">How wallet data is handled <span aria-hidden="true">↗</span></a>
-        </article>
+        </div>
+        <!-- optional:home -->
+        <figure class="hero-view">
+          <div class="hero-phone"><img src="media/home.webp" width="780" height="1733" alt="Android home screen with the Platform Radar widget and the Porcelain Dawn live skyline" fetchpriority="high"></div>
+          <figcaption><span>Porcelain Dawn</span><span>Android home screen</span></figcaption>
+        </figure>
+        <!-- /optional:home -->
+      </div>
+      <div class="hero-key shell" aria-label="How to read the skyline">
+        <div class="key-item"><span class="key-mark key-height" aria-hidden="true"></span><span><strong>Height</strong><span>24-hour trading volume</span></span></div>
+        <div class="key-item"><span class="key-mark key-footprint" aria-hidden="true"></span><span><strong>Footprint</strong><span>Pool liquidity</span></span></div>
+        <div class="key-item"><span class="key-mark key-lights" aria-hidden="true"></span><span><strong>Window color</strong><span>Price direction</span></span></div>
       </div>
     </section>
 
-    <section class="section section-wallpapers" id="wallpapers" aria-labelledby="styles-title">
+    <section class="market" id="experience" aria-labelledby="experience-title">
+      <div class="shell market-layout">
+        <div class="market-copy">
+          <header>
+            <p class="eyebrow">Market Radar</p>
+            <h2 id="experience-title">What moved,<br>and where.</h2>
+          </header>
+          <dl class="market-list">
+            <div><dt>Radar</dt><dd>See which pools are active and why they surfaced. Search by symbol, token mint or pool address.</dd></div>
+            <div><dt>Home screen widget</dt><dd>See how many pools rose or fell, and open the volume leader in one tap.</dd></div>
+            <div><dt>My District</dt><dd>Save the pools you follow. Sign the list with a compatible Solana wallet.</dd></div>
+          </dl>
+          <p class="credit">Powered by <a href="https://www.coingecko.com/en/api/">CoinGecko API</a></p>
+        </div>
+        <!-- optional:gallery -->
+        <div class="market-gallery" aria-label="Platform app screenshots">
+          <!-- optional:radar -->
+          <figure class="market-screen radar-screen"><a href="media/radar.webp" aria-label="View the full Radar screenshot"><img src="media/radar.webp" alt="Alpha signals in Platform Market Radar" width="780" height="1733" loading="lazy"></a><figcaption>Market Radar</figcaption></figure>
+          <!-- /optional:radar -->
+          <!-- optional:district -->
+          <figure class="market-screen district-screen"><a href="media/district.webp" aria-label="View the full My District screenshot"><img src="media/district.webp" alt="A signed Platform watchlist in My District" width="780" height="1733" loading="lazy"></a><figcaption>My District</figcaption></figure>
+          <!-- /optional:district -->
+        </div>
+        <!-- /optional:gallery -->
+      </div>
+    </section>
+
+    <section class="wallpapers" id="wallpapers" aria-labelledby="styles-title">
       <div class="shell">
         <div class="section-heading">
-          <h2 id="styles-title">Your skyline.<br>Your local light.</h2>
-          <p>Choose a city or use your approximate location. Local daylight, cloud cover, and snowfall shape the view. Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+          <div><p class="eyebrow">Wallpaper Studio</p><h2 id="styles-title">Change the view.</h2></div>
+          <p>Pick a scene and set a city. Local daylight and weather change how the skyline looks. Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
         </div>
-        <figure class="scene">
-          <img id="scene-image" class="scene-image" src="media/coast.webp" width="1440" height="900" alt="Coastal forest and mist in the Pacific Coast wallpaper artwork" loading="lazy">
-          <figcaption class="scene-copy" aria-live="polite">
-            <h3 id="scene-title">Pacific Coast</h3>
-            <p id="scene-detail">Forested cliffs descend into a misty harbor.</p>
-          </figcaption>
-        </figure>
-        <div class="scene-controls" role="group" aria-label="Preview wallpaper artwork">
-          <button type="button" data-scene="coast" aria-pressed="true">Pacific Coast</button>
-          <button type="button" data-scene="alpine" aria-pressed="false">Alpine Lake</button>
-          <button type="button" data-scene="aurora" aria-pressed="false">Aurora Fjord</button>
-          <button type="button" data-scene="eclipse" aria-pressed="false">Eclipse Atlas</button>
+        <div class="collection">
+          <figure class="scene">
+            <img id="scene-image" class="scene-image" src="media/aurora.webp" width="1080" height="1920" alt="Jade northern lights above a fjord" loading="lazy">
+            <figcaption class="scene-copy" aria-live="polite"><h3 id="scene-title">Aurora Fjord</h3><p id="scene-detail">Northern lights over an icy fjord.</p></figcaption>
+          </figure>
+          <div class="scene-controls" role="group" aria-label="Preview Seeker wallpaper artwork">
+            <button type="button" data-scene="aurora" aria-pressed="true"><img src="media/aurora-thumb.webp" width="180" height="100" alt="" loading="lazy"><span>Aurora Fjord</span></button>
+            <button type="button" data-scene="coast" aria-pressed="false"><img src="media/coast-thumb.webp" width="180" height="100" alt="" loading="lazy"><span>Pacific Coast</span></button>
+            <button type="button" data-scene="alpine" aria-pressed="false"><img src="media/alpine-thumb.webp" width="180" height="100" alt="" loading="lazy"><span>Alpine Lake</span></button>
+            <button type="button" data-scene="eclipse" aria-pressed="false"><img src="media/eclipse-thumb.webp" width="180" height="100" alt="" loading="lazy"><span>Eclipse Atlas</span></button>
+          </div>
         </div>
-        <p class="collection-note">Anyone can preview the Seeker collection. Applying a collection style requires SKR or a Seeker Genesis Token in the connected wallet.</p>
+        <p class="collection-note">Anyone can preview the Seeker collection. Applying these four wallpapers requires SKR or a Seeker Genesis Token in the connected wallet.</p>
       </div>
     </section>
 
     <!-- optional:demo -->
-    <section class="section shell" id="demo" aria-labelledby="demo-title">
-      <div class="section-heading">
-        <h2 id="demo-title">Platform in use.</h2>
-        <p>Apply the live wallpaper, pin Radar, explore local weather and sign a District watchlist on Solana Devnet.</p>
+    <section class="film" id="demo" aria-labelledby="demo-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Product demo · 1:50</p><h2 id="demo-title">Platform in use</h2></div>
+          <p>From applying a live wallpaper to signing a watchlist on Solana Devnet.</p>
+        </div>
+        <video class="demo" width="1920" height="1080" controls playsinline preload="none" poster="media/demo-poster.webp" aria-label="Platform product demo">
+          <source src="media/platform-demo.mp4" type="video/mp4">
+          <!-- optional:captions -->
+          <track kind="captions" src="media/platform-demo.en.vtt" srclang="en" label="English">
+          <!-- /optional:captions -->
+          <a href="media/platform-demo.mp4">Open the demo video</a>
+        </video>
       </div>
-      <video class="demo" controls playsinline preload="none" poster="media/demo-poster.webp" aria-label="Platform product demo">
-        <source src="media/platform-demo.mp4" type="video/mp4">
-        <!-- optional:captions -->
-        <track kind="captions" src="media/platform-demo.en.vtt" srclang="en" label="English">
-        <!-- /optional:captions -->
-        <a href="media/platform-demo.mp4">Open the demo video</a>
-      </video>
     </section>
     <!-- /optional:demo -->
 
-    <!-- optional:gallery -->
-    <section class="section shell" aria-labelledby="gallery-title">
-      <div class="section-heading">
-        <h2 id="gallery-title">Inside Platform.</h2>
-      </div>
-      <div class="gallery">
-        <!-- optional:radar -->
-        <figure><a href="media/radar.webp"><img src="media/radar.webp" alt="Open the full Market Radar screenshot" width="780" height="1733" loading="lazy"></a><figcaption>Market Radar</figcaption></figure>
-        <!-- /optional:radar -->
-        <!-- optional:studio -->
-        <figure><a href="media/studio.webp"><img src="media/studio.webp" alt="Open the full Wallpaper Studio screenshot" width="780" height="1733" loading="lazy"></a><figcaption>Wallpaper Studio</figcaption></figure>
-        <!-- /optional:studio -->
-        <!-- optional:district -->
-        <figure><a href="media/district.webp"><img src="media/district.webp" alt="Open the full My District screenshot" width="780" height="1733" loading="lazy"></a><figcaption>My District</figcaption></figure>
-        <!-- /optional:district -->
-      </div>
-    </section>
-    <!-- /optional:gallery -->
-
-    <section class="section shell" id="install" aria-labelledby="install-title">
-      <div class="install">
-        <div>
-          <h2 id="install-title">Install Platform.</h2>
-          <p>Open the signed APK on an Android 8.0+ device with OpenGL ES 3.0. Use <strong>Styles</strong> to apply a wallpaper, or tap <strong>Add Radar widget</strong> in City to pin the widget.</p>
-        </div>
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div class="shell install-inner">
+        <div><h2 id="install-title">Platform for Android</h2><p>Android 8.0 or later with OpenGL ES 3.0.</p></div>
         <!-- optional:apk --><a class="button button-primary" href="media/platform.apk" download>Download signed APK <span aria-hidden="true">↓</span></a><!-- /optional:apk -->
       </div>
     </section>

@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 SITE = Path(__file__).resolve().parent
@@ -19,6 +19,12 @@ def webp(source: Path, target: Path, max_width: int) -> None:
         image = image.convert("RGB")
         image.thumbnail((max_width, 2400), Image.Resampling.LANCZOS)
         image.save(target, "WEBP", quality=89, method=6)
+
+
+def scene_thumbnail(source: Path, target: Path) -> None:
+    with Image.open(source) as image:
+        thumbnail = ImageOps.fit(image.convert("RGB"), (360, 200), Image.Resampling.LANCZOS, centering=(.5, .42))
+        thumbnail.save(target, "WEBP", quality=84)
 
 
 def render_sections(template: str, sections: dict[str, bool]) -> str:
@@ -48,8 +54,11 @@ def build(preview: bool) -> None:
         assets = ROOT / "app" / "src" / "main"
         shutil.copyfile(assets / "res" / "font" / "manrope.ttf", media / "manrope.ttf")
         shutil.copyfile(ROOT / "brand" / "platform-mark.svg", media / "platform-mark.svg")
-        for scene in ("coast", "alpine", "aurora", "eclipse"):
-            webp(assets / "assets" / "artwork" / f"{scene}.webp", media / f"{scene}.webp", 1440)
+        for scene in ("coast", "alpine", "aurora", "eclipse", "porcelain"):
+            source = assets / "assets" / "artwork" / f"{scene}.webp"
+            webp(source, media / f"{scene}.webp", 1440)
+            if scene != "porcelain":
+                scene_thumbnail(source, media / f"{scene}-thumb.webp")
 
         captures = ("home", "radar", "studio", "district")
         screens = {screen: (RELEASE_MEDIA / f"{screen}.png").is_file() for screen in captures}
@@ -75,7 +84,7 @@ def build(preview: bool) -> None:
         sections = {
             "apk": apk.is_file(),
             "demo": demo.is_file(),
-            "gallery": any(screens[screen] for screen in ("radar", "studio", "district")),
+            "gallery": screens["radar"] or screens["district"],
             **screens,
         }
         rendered = render_sections(template, sections)
