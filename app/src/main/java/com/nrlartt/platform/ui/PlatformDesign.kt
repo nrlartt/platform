@@ -352,7 +352,6 @@ internal fun PoolRow(building: CityBuilding, onClick: () -> Unit) {
     }
 }
 
-internal fun chainName(chain: String) = if (chain == "solana:mainnet") "Mainnet" else "Devnet"
 internal fun shortAddress(address: String) = "${address.take(4)}…${address.takeLast(4)}"
 internal fun changeColor(value: Double?) = when {
     value == null || value == 0.0 -> Muted

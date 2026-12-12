@@ -63,7 +63,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 
-private data class MemoReview(val chain: String, val token: String? = null)
+private data class MemoReview(val token: String? = null)
 
 class MainActivity : ComponentActivity() {
     private var deepLink by mutableStateOf<Pair<String, String?>?>(null)
@@ -107,6 +107,8 @@ class MainActivity : ComponentActivity() {
                 val refresh by store.refreshStatus.collectAsState()
                 val radarCatalog by store.radar.collectAsState()
                 val wallet by model.wallet.collectAsState()
+                val portfolio by store.portfolio.state.collectAsState()
+                val showPortfolio = wallet.address != null
                 val conditions by weatherStore.state.collectAsState()
                 var tab by rememberSaveable { mutableStateOf(PlatformTab.City.name) }
                 var token by rememberSaveable { mutableStateOf<String?>(null) }
@@ -123,7 +125,10 @@ class MainActivity : ComponentActivity() {
                 val tabs = rememberSaveableStateHolder()
 
                 LaunchedEffect(store) {
-                    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { store.refreshWhileVisible() }
+                    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        launch { store.portfolio.refreshWhileVisible() }
+                        store.refreshWhileVisible()
+                    }
                 }
                 LaunchedEffect(settings.localWeatherEnabled) {
                     if (settings.localWeatherEnabled) {
@@ -214,12 +219,13 @@ class MainActivity : ComponentActivity() {
                                 onShare = { brief -> PoolShare.open(this@MainActivity, brief) },
                                 onWallet = {
                                     if (wallet.address == null) model.connect(this@MainActivity)
-                                    else memoReview = MemoReview(settings.chain, activeToken)
+                                    else memoReview = MemoReview(activeToken)
                                 },
                             )
                         } else tabs.SaveableStateProvider(currentTab.name) { when (currentTab) {
                             PlatformTab.City -> CityScreen(
                                 snapshot, refresh, district, districtBuildings, settings,
+                                portfolio.takeIf { showPortfolio }, model::selectPortfolio, store.portfolio::useWallpaper,
                                 conditions.weather.takeIf { settings.localWeatherEnabled },
                                 conditions.zoneId.takeIf { settings.localWeatherEnabled },
                                 onWallpaper = { tab = PlatformTab.Wallpapers.name },
@@ -246,7 +252,7 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             PlatformTab.Wallpapers -> WallpaperStudio(
-                                snapshot, district, districtBuildings, settings, conditions,
+                                snapshot, district, districtBuildings, settings, conditions, portfolio.wallpaper,
                                 onStyle = { store.updateSettings(theme = it) },
                                 onUseWallpaper = { key ->
                                     store.updateSettings(theme = key)
@@ -284,10 +290,10 @@ class MainActivity : ComponentActivity() {
                                 onExplore = { tab = PlatformTab.Radar.name },
                             )
                             PlatformTab.Wallet -> WalletScreen(
-                                wallet, settings,
+                                wallet,
                                 onConnect = { model.connect(this@MainActivity) },
                                 onDisconnect = { model.disconnect() },
-                                onMemo = { memoReview = MemoReview(settings.chain) },
+                                onMemo = { memoReview = MemoReview() },
                                 onDistrict = { tab = PlatformTab.District.name },
                                 onExplorer = ::openLink,
                             )
@@ -296,7 +302,6 @@ class MainActivity : ComponentActivity() {
                                 onWallpapers = { tab = PlatformTab.Wallpapers.name },
                                 onInterval = { store.updateSettings(refreshMinutes = it) },
                                 onReduceMotion = store::setReduceMotion,
-                                onChain = { store.updateSettings(chain = it) },
                                 onConnectWallet = { model.connect(this@MainActivity) },
                                 onCheckSeeker = { model.checkSeeker() },
                             )
@@ -316,7 +321,7 @@ class MainActivity : ComponentActivity() {
                 memoReview?.let { review ->
                     AlertDialog(
                         onDismissRequest = { memoReview = null },
-                        title = { Text("Review ${chainName(review.chain)} memo") },
+                        title = { Text("Review Mainnet memo") },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(MemoTransaction.text(review.token), color = Cloud)
@@ -327,7 +332,7 @@ class MainActivity : ComponentActivity() {
                         confirmButton = {
                             TextButton(onClick = {
                                 memoReview = null
-                                model.sendMemo(this@MainActivity, review.chain, review.token)
+                                model.sendMemo(this@MainActivity, review.token)
                             }) { Text("Check fee and open wallet") }
                         },
                     )

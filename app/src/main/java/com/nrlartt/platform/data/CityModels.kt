@@ -91,7 +91,6 @@ data class PlatformDistrict(
 data class CitySettings(
     val theme: String = "market",
     val refreshMinutes: Int = 5,
-    val chain: String = "solana:devnet",
     val seekerUnlocked: Boolean = false,
     val localWeatherEnabled: Boolean = false,
     val reduceMotion: Boolean = false,

@@ -1,5 +1,6 @@
 package com.nrlartt.platform.city
 
+import android.animation.ValueAnimator
 import android.opengl.EGL14.*
 import android.opengl.EGLConfig
 import android.opengl.EGLContext
@@ -34,9 +35,11 @@ internal class WallpaperSurface(
             val start = SystemClock.uptimeMillis()
             val target = nativeSurface ?: return
             if (!target.isValid) return
+            // Recheck Android's motion preference after a visibility or power mode change.
+            val reduceMotion = city.source.reduceMotion || !ValueAnimator.areAnimatorsEnabled()
             try {
                 if (context == EGL_NO_CONTEXT) initialize(target)
-                city.draw()
+                city.draw(reduceMotion)
                 require(eglSwapBuffers(display, surface)) { "eglSwapBuffers ${eglGetError()}" }
                 retries = 0
             } catch (error: Exception) {
@@ -46,7 +49,7 @@ internal class WallpaperSurface(
                 return
             }
             if (visible) {
-                val next = if (city.source.reduceMotion) 60_000L - Math.floorMod(System.currentTimeMillis(), 60_000L)
+                val next = if (reduceMotion) 60_000L - Math.floorMod(System.currentTimeMillis(), 60_000L)
                     else (frameIntervalMillis - SystemClock.uptimeMillis() + start).coerceAtLeast(0)
                 handler.postDelayed(this, next)
             }

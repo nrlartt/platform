@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://platformapp.up.railway.app/">
   <meta property="og:title" content="Platform — A live Solana skyline for Android">
   <meta property="og:description" content="Solana pools become a city on your Android home screen.">
-  <meta property="og:image" content="https://platformapp.up.railway.app/media/porcelain.webp">
+  <meta property="og:image" content="https://platformapp.up.railway.app/media/demo-poster.webp">
   <link rel="icon" href="media/platform-mark.svg" type="image/svg+xml">
   <link rel="preload" href="media/manrope.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -36,7 +36,7 @@
         <div class="hero-copy">
           <p class="eyebrow">Live wallpaper for Android</p>
           <h1 id="hero-title">Solana, rendered <em>as a city.</em></h1>
-          <p class="intro">Every tower is a liquidity pool. Follow the market from your home screen, then tap a building to see what moved.</p>
+          <p class="intro">Follow Solana pools from your home screen. Tap a tower to inspect a pool, or switch to a skyline shaped by your portfolio.</p>
           <div class="actions">
             <!-- optional:apk --><a class="button button-primary" href="media/platform.apk" download>Download for Android <span aria-hidden="true">↓</span></a><!-- /optional:apk -->
             <!-- optional:demo --><a class="button button-glass" href="#demo"><span aria-hidden="true">▶</span> Watch the demo</a><!-- /optional:demo -->
@@ -67,6 +67,7 @@
           <dl class="market-list">
             <div><dt>Radar</dt><dd>See which pools are active and why they surfaced. Search by symbol, token mint or pool address.</dd></div>
             <div><dt>Home screen widget</dt><dd>See how many pools rose or fell, and open the volume leader in one tap.</dd></div>
+            <div><dt>Portfolio</dt><dd>See relative holdings as towers. Prices are matched on your device. Choose whether the skyline appears on your wallpaper.</dd></div>
             <div><dt>My District</dt><dd>Save the pools you follow. Sign the list with a compatible Solana wallet.</dd></div>
           </dl>
           <p class="credit">Powered by <a href="https://www.coingecko.com/en/api/">CoinGecko API</a></p>
@@ -74,10 +75,16 @@
         <!-- optional:gallery -->
         <div class="market-gallery" aria-label="Platform app screenshots">
           <!-- optional:radar -->
-          <figure class="market-screen radar-screen"><a href="media/radar.webp" aria-label="View the full Radar screenshot"><img src="media/radar.webp" alt="Alpha signals in Platform Market Radar" width="780" height="1733" loading="lazy"></a><figcaption>Market Radar</figcaption></figure>
+          <figure class="market-screen radar-screen">
+            <div class="market-screen-frame"><img src="media/radar.webp" alt="Alpha signals in Platform Market Radar" width="780" height="1733" loading="lazy"></div>
+            <figcaption>Market Radar</figcaption>
+          </figure>
           <!-- /optional:radar -->
           <!-- optional:district -->
-          <figure class="market-screen district-screen"><a href="media/district.webp" aria-label="View the full My District screenshot"><img src="media/district.webp" alt="A signed Platform watchlist in My District" width="780" height="1733" loading="lazy"></a><figcaption>My District</figcaption></figure>
+          <figure class="market-screen district-screen">
+            <div class="market-screen-frame"><img src="media/district.webp" alt="A signed Platform watchlist in My District" width="780" height="1733" loading="lazy"></div>
+            <figcaption>My District</figcaption>
+          </figure>
           <!-- /optional:district -->
         </div>
         <!-- /optional:gallery -->
@@ -110,8 +117,8 @@
     <section class="film" id="demo" aria-labelledby="demo-title">
       <div class="shell">
         <div class="section-heading">
-          <div><p class="eyebrow">Product demo · 1:50</p><h2 id="demo-title">Platform in use</h2></div>
-          <p>From applying a live wallpaper to signing a watchlist on Solana Devnet.</p>
+          <div><p class="eyebrow">Product demo · 1:56</p><h2 id="demo-title">Platform in use</h2></div>
+          <p>Follow the market from the launcher to a pool chart. See a Mainnet wallet connect and sign a watchlist without a network fee.</p>
         </div>
         <video class="demo" width="1920" height="1080" controls playsinline preload="none" poster="media/demo-poster.webp" aria-label="Platform product demo">
           <source src="media/platform-demo.mp4" type="video/mp4">
@@ -120,13 +127,21 @@
           <!-- /optional:captions -->
           <a href="media/platform-demo.mp4">Open the demo video</a>
         </video>
+        <div class="chapters" role="group" aria-label="Jump to a demo chapter">
+          <button type="button" data-start="0"><span>00:00</span>Live skyline</button>
+          <button type="button" data-start="25.5"><span>00:25</span>Radar widget</button>
+          <button type="button" data-start="52"><span>00:52</span>Seeker &amp; weather</button>
+          <button type="button" data-start="72.5"><span>01:12</span>Connect &amp; sign</button>
+          <button type="button" data-start="94.5"><span>01:34</span>Portfolio</button>
+        </div>
+        <p class="credit">Powered by <a href="https://www.coingecko.com/en/api/">CoinGecko API</a> · Weather by <a href="https://open-meteo.com/">Open-Meteo</a></p>
       </div>
     </section>
     <!-- /optional:demo -->
 
     <section class="install" id="install" aria-labelledby="install-title">
       <div class="shell install-inner">
-        <div><h2 id="install-title">Platform for Android</h2><p>Android 8.0 or later with OpenGL ES 3.0.</p></div>
+        <div><h2 id="install-title">Platform for Android</h2><p>Version {{version}} · Solana Mainnet · Android 8.0+ with OpenGL ES 3.0.</p></div>
         <!-- optional:apk --><a class="button button-primary" href="media/platform.apk" download>Download signed APK <span aria-hidden="true">↓</span></a><!-- /optional:apk -->
       </div>
     </section>

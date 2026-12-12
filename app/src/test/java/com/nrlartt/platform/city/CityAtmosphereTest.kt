@@ -54,6 +54,27 @@ class CityAtmosphereTest {
         assertTrue(flurries.fallingSnow)
     }
 
+    @Test fun currentRainTakesPriorityOverEarlierSnowfallOnEveryStyle() {
+        for (style in WallpaperStyle.entries) {
+            for (condition in listOf(WeatherCondition.RAIN, WeatherCondition.STORM)) {
+                val rain = LocalWeather(condition, 2, true, "", snowDepthCm = 5, snowfallCm = .01)
+                val atmosphere = CityAtmosphere.from(SceneInput(theme = style, weather = rain))
+                assertEquals(if (condition == WeatherCondition.RAIN) SceneWeather.Rain else SceneWeather.Storm,
+                    atmosphere.weather)
+                assertFalse(atmosphere.fallingSnow)
+                assertTrue(atmosphere.snowCover > 0f)
+            }
+        }
+    }
+
+    @Test fun rainScalesFromPortraitWallpaperToWidePreviewWithBoundedStormDensity() {
+        val portrait = CityRenderer.rainDropCount(.45f, false)
+        val preview = CityRenderer.rainDropCount(1.5f, false)
+        assertTrue(portrait > 0 && preview > portrait)
+        assertTrue(CityRenderer.rainDropCount(.45f, true) > portrait)
+        assertEquals(2400, CityRenderer.rainDropCount(5f, true))
+    }
+
     @Test fun illustratedStylesRetainTheirBackdropsWhenLocalWeatherChanges() {
         val styles = mapOf(
             WallpaperStyle.Aurora to SceneTheme.Aurora,

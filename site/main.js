@@ -40,3 +40,23 @@ for (const button of controls) {
     }
   });
 }
+
+const player = document.querySelector("video.demo");
+if (player) {
+  const chapters = Array.from(document.querySelectorAll(".chapters button"));
+  const updateChapter = () => {
+    const active = chapters.filter(button => Number(button.dataset.start) <= player.currentTime).pop();
+    for (const button of chapters) {
+      if (button === active) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+  };
+  for (const button of chapters) {
+    button.addEventListener("click", () => {
+      player.currentTime = Number(button.dataset.start);
+      player.play().catch(() => player.focus());
+    });
+  }
+  player.addEventListener("timeupdate", updateChapter);
+  updateChapter();
+}

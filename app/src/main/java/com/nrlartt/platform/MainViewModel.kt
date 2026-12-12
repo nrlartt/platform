@@ -7,6 +7,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import com.funkatronics.encoders.Base58
 import com.nrlartt.platform.data.CityStore
+import com.nrlartt.platform.data.SolanaMainnet
 import com.nrlartt.platform.data.SeekerAccess
 import com.solanamobile.seekerconnect.DappIdentity
 import com.solanamobile.seekerconnect.SeekerConnect
@@ -19,9 +20,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,45 +29,32 @@ data class WalletUiState(
     val seekerAccess: SeekerAccess? = null,
     val message: String? = null,
     val transaction: String? = null,
-    val transactionChain: String? = null,
 )
 
-class MainViewModel(private val application: Application) : AndroidViewModel(application) {
+class MainViewModel(application: Application) : AndroidViewModel(application) {
     val store = CityStore.get(application)
     val dialogs = SeekerConnectDialogState()
     private val mutableWallet = MutableStateFlow(WalletUiState())
     val wallet = mutableWallet.asStateFlow()
-    private var walletChain = store.settings.value.chain
-    private var seekerConnect = adapter(walletChain)
     private var seekerJob: Job? = null
+    private val seekerConnect = SeekerConnect(
+        SeekerConnectConfig(
+            identity = DappIdentity("Platform", "https://platform-api-production-cffd3f9a.up.railway.app/", "icon.webp"),
+            chain = SolanaMainnet.CHAIN,
+        ),
+        MwaSeekerLink(application),
+        SharedPreferencesAuthorizationCache(application, SolanaMainnet.AUTHORIZATION),
+        dialogs,
+    )
 
     init {
         viewModelScope.launch {
-            store.settings.map { it.chain }.distinctUntilChanged().collectLatest { chain ->
-                if (walletChain != chain) {
-                    seekerJob?.cancel()
-                    walletChain = chain
-                    seekerConnect = adapter(chain)
-                    mutableWallet.value = WalletUiState()
-                    store.clearSeeker()
-                }
-                val restoredAddress = seekerConnect.restore()?.accounts?.firstOrNull()?.address
-                if (mutableWallet.value.address == null && !mutableWallet.value.busy) {
-                    if (restoredAddress == null) store.clearSeeker() else connected(restoredAddress)
-                }
+            val restoredAddress = seekerConnect.restore()?.accounts?.firstOrNull()?.address
+            if (mutableWallet.value.address == null && !mutableWallet.value.busy) {
+                if (restoredAddress == null) store.clearSeeker() else connected(restoredAddress)
             }
         }
     }
-
-    private fun adapter(chain: String) = SeekerConnect(
-        SeekerConnectConfig(
-            identity = DappIdentity("Platform", "https://platform-api-production-cffd3f9a.up.railway.app/", "icon.webp"),
-            chain = chain,
-        ),
-        MwaSeekerLink(application),
-        SharedPreferencesAuthorizationCache(application, "platform-mwa-$chain"),
-        dialogs,
-    )
 
     fun connect(host: ComponentActivity) = host.lifecycleScope.launch {
         perform {
@@ -82,6 +67,7 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
 
     fun disconnect() = viewModelScope.launch {
         perform {
+            store.portfolio.select(null)
             seekerConnect.disconnect()
             seekerJob?.cancel()
             store.clearSeeker()
@@ -105,18 +91,25 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
         }
     }
 
-    fun sendMemo(host: ComponentActivity, chain: String, token: String?) = host.lifecycleScope.launch {
+    fun sendMemo(host: ComponentActivity, token: String?) = host.lifecycleScope.launch {
         perform(memo = true) {
             val address = mutableWallet.value.address ?: error("Connect a wallet first.")
-            require(chain == walletChain && chain == store.settings.value.chain) { "The wallet network changed. Review the memo again." }
-            val payload = MemoTransaction.build(chain, address, token)
+            val payload = MemoTransaction.build(address, token)
             val signature = seekerConnect.transact(host) { authorization ->
                 require(authorization.accounts.any { it.address == address }) { "The wallet account changed. Reconnect and try again." }
                 signAndSendTransactions(listOf(payload), null).single()
             }
-            mutableWallet.update { it.copy(transaction = Base58.encodeToString(signature), transactionChain = chain) }
-            "Memo submitted to ${if (chain == "solana:devnet") "devnet" else "mainnet"}."
+            mutableWallet.update { it.copy(transaction = Base58.encodeToString(signature)) }
+            "Memo submitted to Solana Mainnet."
         }
+    }
+
+    internal fun selectPortfolio(enabled: Boolean) {
+        store.portfolio.select(mutableWallet.value.address.takeIf { enabled })
+    }
+
+    override fun onCleared() {
+        store.portfolio.select(null)
     }
 
     fun checkSeeker() {
@@ -124,13 +117,13 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
     }
 
     private fun connected(address: String) {
+        if (address != mutableWallet.value.address) store.portfolio.select(null)
         seekerJob?.cancel()
-        val chain = walletChain
         mutableWallet.update { it.copy(address = address, seekerAccess = null) }
         seekerJob = viewModelScope.launch {
-            val access = store.verifySeeker(address, chain)
+            val access = store.verifySeeker(address)
             mutableWallet.update {
-                if (it.address == address && chain == walletChain) it.copy(seekerAccess = access) else it
+                if (it.address == address) it.copy(seekerAccess = access) else it
             }
         }
     }
@@ -145,7 +138,7 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
             throw cancelled
         } catch (failure: SeekerConnectException) {
             val message = when (failure.code) {
-                SeekerConnectException.Code.NO_WALLET_FOUND -> "Install a Mobile Wallet Adapter wallet, such as Solana Mobile Fake Wallet."
+                SeekerConnectException.Code.NO_WALLET_FOUND -> "Install a Solana Mainnet wallet that supports Mobile Wallet Adapter."
                 SeekerConnectException.Code.CANCELLED -> "Wallet request cancelled."
                 SeekerConnectException.Code.REQUEST_DECLINED,
                 SeekerConnectException.Code.AUTHORIZATION_DECLINED -> if (memo) {

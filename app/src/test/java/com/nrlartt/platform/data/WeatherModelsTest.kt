@@ -20,6 +20,19 @@ class WeatherModelsTest {
         assertNull(weatherCondition(100))
     }
 
+    @Test fun currentRainAndShowersResolveCloudCoverWithoutReplacingOtherPrecipitation() {
+        assertEquals(WeatherCondition.RAIN, currentCondition(3, .1, Double.NaN, 0.0))
+        assertEquals(WeatherCondition.RAIN, currentCondition(45, 0.0, .2, Double.NaN))
+        assertEquals(WeatherCondition.CLOUDY, currentCondition(3, Double.NaN, 0.0, 0.0))
+        assertEquals(WeatherCondition.CLOUDY, currentCondition(3, .1, .1, .1))
+        assertEquals(WeatherCondition.SNOW, currentCondition(73, .2, .1, .1))
+        assertEquals(WeatherCondition.STORM, currentCondition(95, .2, .1, 0.0))
+        assertNull(currentCondition(100, .2, .1, 0.0))
+        for (code in listOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82)) {
+            assertEquals(WeatherCondition.RAIN, currentCondition(code, 0.0, 0.0, .1))
+        }
+    }
+
     @Test fun keepsOnlyApproximateValidCoordinates() {
         val area = requireNotNull(WeatherArea.create(41.0082, 28.9784, "Istanbul"))
         assertEquals(41.0, area.latitude, 0.00001)

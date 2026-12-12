@@ -1,5 +1,6 @@
 package com.nrlartt.platform.city
 
+import com.nrlartt.platform.data.PortfolioTower
 import com.nrlartt.platform.data.CityBuilding
 import com.nrlartt.platform.data.CitySky
 import com.nrlartt.platform.data.CitySnapshot
@@ -23,6 +24,7 @@ internal data class SceneInput(
     val weather: LocalWeather? = null,
     val reduceMotion: Boolean = false,
     val zoneId: ZoneId? = null,
+    val portfolio: List<PortfolioTower> = emptyList(),
 )
 
 internal data class Rgb(val r: Float, val g: Float, val b: Float) {
@@ -104,12 +106,18 @@ internal data class CityAtmosphere(
                 WeatherCondition.SNOW -> SceneWeather.Snow
                 null -> null
             }
+            // The snowfall measurement covers an interval which can include an earlier snow shower.
+            val fallingSnow = when (reported) {
+                SceneWeather.Rain, SceneWeather.Storm -> false
+                SceneWeather.Snow -> true
+                else -> (input.weather?.snowfallCm ?: 0.0) > 0.0
+            }
             return CityAtmosphere(
                 theme = theme,
                 weather = reported ?: SceneWeather.None,
                 marketLight = input.snapshot?.sky?.marketSignal() ?: 0f,
                 snowCover = sqrt(((input.weather?.snowDepthCm ?: 0) / 20f).coerceIn(0f, 1f)),
-                fallingSnow = reported == SceneWeather.Snow || (input.weather?.snowfallCm ?: 0.0) > 0.0,
+                fallingSnow = fallingSnow,
             )
         }
     }
@@ -127,9 +135,11 @@ internal object CityScene {
 
     private data class Site(val x: Float, val z: Float)
 
-    private data class PlacedPool(val building: CityBuilding, val site: Site, val watched: Boolean) {
-        val construction = ConstructionStage.forLiquidity(building.liquidityUsd).takeIf { building.isNew }
-        val hasRiskColor = (construction == null || construction.progress != null) &&
+    private data class PlacedPool(
+        val building: CityBuilding, val site: Site, val watched: Boolean, val share: Float? = null,
+    ) {
+        val construction = ConstructionStage.forLiquidity(building.liquidityUsd).takeIf { building.isNew && share == null }
+        val hasRiskColor = share == null && (construction == null || construction.progress != null) &&
             (building.mintAuthority == true || building.freezeAuthority == true || (building.gtScore ?: 100.0) < 45.0)
     }
 
@@ -177,6 +187,14 @@ internal object CityScene {
 
     private fun market(input: SceneInput, now: Instant = Instant.now()): SceneMarket {
         val snapshot = input.snapshot
+        if (input.portfolio.isNotEmpty()) {
+            val placed = input.portfolio.zip(sites) { position, site ->
+                PlacedPool(position.pool, site, watched = false, share = position.share)
+            }
+            val sources = placed.map { it.building.marketSource } +
+                MarketSource.CoinGecko.takeIf { snapshot?.sky?.marketSignal() != null }
+            return SceneMarket(placed, MarketSource.combine(sources), emptyList())
+        }
         val feed = snapshot?.buildings.orEmpty()
         val pools = (feed + input.districtBuildings.filter { it.token in input.watched })
             .distinctBy { it.pool }.sortedWith(compareByDescending<CityBuilding> { it.volume24h ?: 0.0 }.thenBy { it.pool })
@@ -285,8 +303,11 @@ internal object CityScene {
         for (lot in market.placed) {
             val (building, site, watched) = lot
             val seed = hash(building.pool.hashCode())
-            val height = (.72 + 8.1 * logarithm(building.volume24h ?: 0.0, 1_000.0, 8_000_000.0)).toFloat()
-            val width = (.78 + 1.60 * logarithm(building.liquidityUsd ?: 0.0, 750.0, 750_000.0)).toFloat()
+            val weight = lot.share?.let { sqrt(it.coerceIn(0f, 1f)) }
+            val height = weight?.let { 1.1f + 8.5f * it }
+                ?: (.72 + 8.1 * logarithm(building.volume24h ?: 0.0, 1_000.0, 8_000_000.0)).toFloat()
+            val width = weight?.let { 1.22f + 1.16f * it }
+                ?: (.78 + 1.60 * logarithm(building.liquidityUsd ?: 0.0, 750.0, 750_000.0)).toFloat()
             val change = building.priceChange24h ?: 0.0
             val strength = .42f + .58f * sqrt((abs(change) / 35).coerceIn(0.0, 1.0)).toFloat()
             val accent = when {
@@ -296,7 +317,7 @@ internal object CityScene {
             }
             val maxWidth = if (watched) min(width, 1.94f) else width
             val construction = lot.construction
-            tower(buildings, blocks, beacons, sparks, site, building, height, maxWidth, accent, seed, watched, construction, lot.hasRiskColor)
+            tower(buildings, blocks, beacons, sparks, site, building.takeIf { weight == null }, height, maxWidth, accent, seed, watched, construction, lot.hasRiskColor)
             val coreFraction = if (construction == null) 1f else construction.progress ?: 0f
             val roofLightY = (TOWER_BASE + height + ROOF_LIGHT_OFFSET).takeIf { watched }
             picks += PickTarget(building.token, building.pool, site.x, site.z, maxWidth * .55f, maxWidth * .47f,

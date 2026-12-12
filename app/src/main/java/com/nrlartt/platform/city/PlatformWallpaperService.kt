@@ -1,6 +1,5 @@
 package com.nrlartt.platform.city
 
-import android.animation.ValueAnimator
 import android.app.KeyguardManager
 import android.app.WallpaperManager
 import android.content.ActivityNotFoundException
@@ -55,11 +54,12 @@ class PlatformWallpaperService : WallpaperService() {
             val local = weather.state.value.weather.takeIf { settings.localWeatherEnabled }
             city.source = SceneInput(
                 snapshot = store.snapshot.value,
+                portfolio = store.portfolio.state.value.wallpaper,
                 watched = store.district.value.tokens.toSet(),
                 districtBuildings = store.districtBuildings.value,
                 theme = WallpaperStyle.fromKey(settings.effectiveTheme),
                 weather = local,
-                reduceMotion = settings.reduceMotion || !ValueAnimator.areAnimatorsEnabled(),
+                reduceMotion = settings.reduceMotion,
                 zoneId = weather.state.value.zoneId.takeIf { settings.localWeatherEnabled },
             )
         }
@@ -69,19 +69,25 @@ class PlatformWallpaperService : WallpaperService() {
             drawing.setVisible(visible)
             if (visible && viewing == null) {
                 viewing = scope.launch {
-                    combine(store.snapshot, store.settings, store.district, store.districtBuildings, weather.state) { snapshot, settings, district, entries, conditions ->
+                    val market = combine(store.snapshot, store.settings, store.district, store.districtBuildings, weather.state) { snapshot, settings, district, entries, conditions ->
                         val local = conditions.weather.takeIf { settings.localWeatherEnabled }
                         SceneInput(
                             snapshot, district.tokens.toSet(), entries, WallpaperStyle.fromKey(settings.effectiveTheme), local,
-                            settings.reduceMotion || !ValueAnimator.areAnimatorsEnabled(),
+                            settings.reduceMotion,
                             conditions.zoneId.takeIf { settings.localWeatherEnabled },
                         )
+                    }
+                    combine(market, store.portfolio.state) { scene, portfolio ->
+                        scene.copy(portfolio = portfolio.wallpaper)
                     }.distinctUntilChanged().collect {
                         city.source = it
                         drawing.redraw()
                     }
                 }
-                refreshing = scope.launch { store.refreshWhileVisible() }
+                refreshing = scope.launch {
+                    launch { store.portfolio.refreshWhileVisible(wallpaperOnly = true) }
+                    store.refreshWhileVisible()
+                }
                 weatherRefresh = scope.launch {
                     store.settings.map { it.localWeatherEnabled }.distinctUntilChanged().collectLatest { enabled ->
                         if (enabled) weather.refreshWhileVisible()
@@ -146,7 +152,7 @@ class PlatformWallpaperService : WallpaperService() {
             if (keyguard?.isKeyguardLocked == true) return
             val now = SystemClock.uptimeMillis()
             if (now - lastTapAt < 650) return
-            val building = city.pick(x, y)
+            val building = if (city.source.portfolio.isEmpty()) city.pick(x, y) else null
             val intent = if (building != null) {
                 val link = Uri.Builder().scheme("platform").authority("token").appendPath(building.token)
                     .appendQueryParameter("pool", building.pool).build()

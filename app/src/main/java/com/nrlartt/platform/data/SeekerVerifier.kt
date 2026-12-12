@@ -25,10 +25,9 @@ data class SeekerAccess(val sgt: SeekerStatus, val skr: SeekerStatus) {
 }
 
 internal object SeekerVerifier {
-    private const val MAINNET_RPC = "https://api.mainnet-beta.solana.com"
-    private const val SPL_TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-    private const val TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-    private const val SKR_MINT = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
+    internal const val SPL_TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    internal const val TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    internal const val SKR_MINT = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
     private const val SGT_GROUP = "GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te"
     private const val BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
     private val groupBytes = SGT_GROUP.fold(BigInteger.ZERO) { value, character ->
@@ -106,7 +105,7 @@ internal object SeekerVerifier {
 
     private fun rpc(method: String, params: JSONArray): JSONArray {
         val request = JSONObject().put("jsonrpc", "2.0").put("id", 1).put("method", method).put("params", params)
-        val response = requestJson(MAINNET_RPC, request).body
+        val response = requestJson(SolanaMainnet.RPC, request).body
         if (response.has("error")) throw IOException("Solana mainnet RPC returned an error")
         return response.getJSONObject("result").getJSONArray("value")
     }

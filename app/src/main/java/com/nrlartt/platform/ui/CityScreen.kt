@@ -38,6 +38,8 @@ import com.nrlartt.platform.city.CityScene
 import com.nrlartt.platform.city.SceneInput
 import com.nrlartt.platform.city.accent
 import com.nrlartt.platform.city.marketSignal
+import com.nrlartt.platform.data.PortfolioState
+import com.nrlartt.platform.data.PortfolioTower
 import com.nrlartt.platform.data.CityBuilding
 import com.nrlartt.platform.data.CityRefreshStatus
 import com.nrlartt.platform.data.CitySettings
@@ -55,6 +57,9 @@ internal fun CityScreen(
     district: PlatformDistrict,
     districtBuildings: List<CityBuilding>,
     settings: CitySettings,
+    portfolio: PortfolioState?,
+    onPortfolio: (Boolean) -> Unit,
+    onPortfolioWallpaper: (Boolean) -> Unit,
     weather: LocalWeather?,
     zoneId: ZoneId?,
     onWallpaper: () -> Unit,
@@ -63,6 +68,7 @@ internal fun CityScreen(
     onToken: (String, String?) -> Unit,
     onRefresh: () -> Unit,
 ) {
+    val towers = portfolio?.towers.orEmpty()
     val buildings = snapshot?.buildings.orEmpty()
     val watched = remember(district.tokens) { district.tokens.toSet() }
     val signals = remember(snapshot, refresh.isCached, refresh.error, watched) {
@@ -72,7 +78,7 @@ internal fun CityScreen(
     val rising = buildings.count { (it.priceChange24h ?: 0.0) > 0.0 }
     val falling = buildings.count { (it.priceChange24h ?: 0.0) < 0.0 }
     val sceneName = WallpaperStyle.fromKey(settings.effectiveTheme).title
-    val sceneCredit = rememberSceneCredit(snapshot, watched, districtBuildings, settings.reduceMotion)
+    val sceneCredit = rememberSceneCredit(snapshot, watched, districtBuildings, settings.reduceMotion, towers)
     val activityCredit = remember(signals) { MarketSource.combine(signals.map(BuildingSignal::source)) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -85,7 +91,26 @@ internal fun CityScreen(
                     Label("SOLANA MAINNET", Lavender)
                     FeedStatus(snapshot, refresh)
                 }
-                ScreenTitle("Market skyline", "Explore Solana liquidity pools in a live city.")
+                if (towers.isEmpty()) {
+                    ScreenTitle("Market skyline", "Explore Solana liquidity pools in a live city.")
+                } else {
+                    ScreenTitle("Portfolio skyline", "Height follows relative value. Lights reflect 24h price changes.")
+                }
+                if (portfolio != null) {
+                    RadarTabs(listOf(false, true), portfolio.enabled, { if (it) "Portfolio" else "Market" }) {
+                        if (it != portfolio.enabled) onPortfolio(it)
+                    }
+                    if (portfolio.enabled && towers.isEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(when {
+                                portfolio.loading -> "Matching priced assets..."
+                                portfolio.failed -> "Portfolio unavailable. Showing the market."
+                                else -> "No matching prices. Showing the market."
+                            }, Modifier.weight(1f), color = Muted, fontSize = 13.sp)
+                            if (!portfolio.loading) TextButton({ onPortfolio(true) }) { Text("Retry") }
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -93,7 +118,7 @@ internal fun CityScreen(
             Column(Modifier.fillMaxWidth().clip(CardShape).background(Panel).border(1.dp, Stroke, CardShape)) {
                 Box(Modifier.fillMaxWidth().height(243.dp).background(Ink)) {
                     CityView(snapshot, district, districtBuildings, settings.effectiveTheme, weather,
-                        onToken, Modifier.fillMaxSize(), settings.reduceMotion, zoneId)
+                        onToken, Modifier.fillMaxSize(), settings.reduceMotion, zoneId, towers)
                 }
                 Row(
                     Modifier.fillMaxWidth().padding(start = 14.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
@@ -102,6 +127,7 @@ internal fun CityScreen(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(sceneName, color = Cloud, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         Text(when {
+                            towers.isNotEmpty() -> "Tap a tower to inspect its pool"
                             buildings.isEmpty() -> "Waiting for market data"
                             weather != null -> "${weather.condition.label} · Tap a tower"
                             else -> "Tap a tower to inspect a pool"
@@ -109,6 +135,17 @@ internal fun CityScreen(
                     }
                     TextButton(onWallpaper, contentPadding = PaddingValues(horizontal = 12.dp)) {
                         Text("Open Studio", fontWeight = FontWeight.Bold, color = Lavender)
+                    }
+                }
+                if (portfolio != null && towers.isNotEmpty()) {
+                    HorizontalDivider(color = Stroke)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Use on wallpaper", color = Cloud, fontSize = 14.sp)
+                            Text("This session only", color = Muted, fontSize = 12.sp)
+                        }
+                        PlatformSwitch("Use on wallpaper", portfolio.onWallpaper, onPortfolioWallpaper)
                     }
                 }
                 if (sceneCredit != null || weather != null) {
@@ -133,7 +170,7 @@ internal fun CityScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
-                    SectionTitle("City activity")
+                    SectionTitle(if (towers.isEmpty()) "City activity" else "Market activity")
                     Text("Signals from the latest snapshot", color = Muted, fontSize = 12.sp)
                 }
                 TextButton(onRadar) { Text("Open Radar →", fontWeight = FontWeight.Bold, color = Lavender) }
@@ -163,7 +200,7 @@ internal fun CityScreen(
         }
         item {
             Spacer(Modifier.height(7.dp))
-            CitySceneGuide()
+            if (towers.isEmpty()) CitySceneGuide()
         }
         if (snapshot != null) item {
             Spacer(Modifier.height(10.dp))
@@ -205,10 +242,11 @@ internal fun CityScreen(
 @Composable
 internal fun rememberSceneCredit(
     snapshot: CitySnapshot?, watched: Set<String>, districtBuildings: List<CityBuilding>, reduceMotion: Boolean,
+    portfolio: List<PortfolioTower> = emptyList(),
 ): MarketSource? {
     val staticScene = reduceMotion || !ValueAnimator.areAnimatorsEnabled()
-    return remember(snapshot, watched, districtBuildings, staticScene) {
-        CityScene.credit(SceneInput(snapshot, watched, districtBuildings, reduceMotion = staticScene))
+    return remember(snapshot, watched, districtBuildings, staticScene, portfolio) {
+        CityScene.credit(SceneInput(snapshot, watched, districtBuildings, reduceMotion = staticScene, portfolio = portfolio))
     }
 }
 
@@ -291,6 +329,7 @@ internal fun CityView(
     modifier: Modifier,
     reduceMotion: Boolean = false,
     zoneId: ZoneId? = null,
+    portfolio: List<PortfolioTower> = emptyList(),
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -318,7 +357,7 @@ internal fun CityView(
         factory = { preview }, modifier = modifier,
         update = { view ->
             view.onTokenSelected = { token, pool -> selectToken.value(token, pool) }
-            view.submit(snapshot, watched, theme, districtBuildings, weather, reduceMotion, zoneId)
+            view.submit(snapshot, watched, theme, districtBuildings, weather, reduceMotion, zoneId, portfolio)
         },
     )
 }

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nrlartt.platform.data.PortfolioTower
 import com.nrlartt.platform.data.CityBuilding
 import com.nrlartt.platform.data.CitySettings
 import com.nrlartt.platform.data.CitySnapshot
@@ -65,6 +66,7 @@ internal fun WallpaperStudio(
     districtBuildings: List<CityBuilding>,
     settings: CitySettings,
     conditions: LocalWeatherState,
+    portfolio: List<PortfolioTower>,
     onStyle: (String) -> Unit,
     onUseWallpaper: (String) -> Unit,
     wallpaperPlacement: String?,
@@ -97,7 +99,7 @@ internal fun WallpaperStudio(
     val weather = conditions.weather.takeIf { settings.localWeatherEnabled }
     val cityZone = conditions.zoneId.takeIf { settings.localWeatherEnabled }
     val watched = remember(district.tokens) { district.tokens.toSet() }
-    val sceneCredit = rememberSceneCredit(snapshot, watched, districtBuildings, settings.reduceMotion)
+    val sceneCredit = rememberSceneCredit(snapshot, watched, districtBuildings, settings.reduceMotion, portfolio)
     var pickingCity by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -112,7 +114,7 @@ internal fun WallpaperStudio(
             Column(Modifier.fillMaxWidth().clip(CardShape).background(Panel).border(1.dp, Stroke, CardShape)) {
                 Box(Modifier.fillMaxWidth().height(242.dp).background(paletteFor(style).sky)) {
                     CityView(snapshot, district, districtBuildings, style.key, weather, onToken, Modifier.fillMaxSize(),
-                        settings.reduceMotion, cityZone)
+                        settings.reduceMotion, cityZone, portfolio)
                     Row(
                         Modifier.fillMaxWidth().padding(10.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),

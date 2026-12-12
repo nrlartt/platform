@@ -4,33 +4,36 @@
 
 **See what is moving on Solana from your Android home screen.** Platform turns liquidity pools into a live 3D skyline. Tap a tower to inspect its pool, use Radar to find market activity, and save the pools you follow to My District.
 
-[Download the signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.2/platform-v1.0.2.apk) · [Watch the 1:50 demo](https://platformapp.up.railway.app/#demo) · [Release notes and checksums](https://github.com/nrlartt/platform/releases/tag/v1.0.2) · [dApp Store package](https://github.com/nrlartt/platform/releases/download/v1.0.2/Platform-dApp-Store.zip)
+[Download the signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.7/platform-v1.0.7.apk) · [Watch the 1:56 demo](https://platformapp.up.railway.app/#demo) · [Release notes and checksums](https://github.com/nrlartt/platform/releases/tag/v1.0.7) · [dApp Store package](https://github.com/nrlartt/platform/releases/download/v1.0.7/Platform-dApp-Store.zip)
 
 ## A look around
 
 | Android home screen | Radar Alpha | Wallpaper Studio | My District |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/home.webp" width="210" alt="Platform live skyline and Radar widget on the Android home screen"> | <img src="docs/screenshots/radar.webp" width="210" alt="Radar Alpha shows recent pool activity and liquidity"> | <img src="docs/screenshots/studio.webp" width="210" alt="Porcelain Dawn wallpaper preview and style controls"> | <img src="docs/screenshots/district.webp" width="210" alt="My District watchlist signed with a Solana Devnet wallet"> |
+| <img src="docs/screenshots/home.webp" width="210" alt="Platform live skyline and Radar widget on the Android home screen"> | <img src="docs/screenshots/radar.webp" width="210" alt="Radar Alpha shows recent pool activity and liquidity"> | <img src="docs/screenshots/studio.webp" width="210" alt="Porcelain Dawn wallpaper preview and style controls"> | <img src="docs/screenshots/district.webp" width="210" alt="My District watchlist signed with a Solana wallet"> |
 
 - **Live wallpaper.** Tower height follows 24-hour trading volume, footprint follows liquidity, and window color follows price movement. Tap a tower in the app or live wallpaper to open its exact pool. New pools get visible scaffolding, and watched pools can show a violet rooftop light. **Settings → Reduce motion** keeps the scene still while signals remain available in the City list.
-- **Radar and widget.** Alpha groups a shortlist by recent activity, with the observed metrics behind each signal. Explore ranks movers, new pools and activity, and searches by symbol, name, token mint or pool address. The Android widget shows market breadth, the highest-volume pool and the snapshot time. Its title opens Radar and its pool row opens the matching chart.
+- **Radar and widget.** Alpha groups a shortlist by recent activity, with the observed metrics behind each signal. Explore ranks movers, new pools and activity, and searches by symbol, name, token mint or pool address. The Android widget shows market breadth, the highest-volume pool and its 24-hour price change. Its title opens Radar and its pool row opens the matching chart.
+- **Portfolio skyline.** After connecting a Mainnet wallet, choose **City → Portfolio**. Platform matches SOL and token accounts to public prices on the device. Up to 36 towers show relative value among matched assets. If none match, the market stays visible. The optional wallpaper view lasts for the session and omits asset names and balances.
 - **Pool details and My District.** Inspect hourly closes, liquidity, trading activity and available risk fields. Copy full addresses to verify a pool elsewhere or share an attributed pool card. Save pools in My District and sign the current watchlist from your Solana wallet.
+
+[Powered by CoinGecko API](https://www.coingecko.com/en/api/) · [GeckoTerminal](https://www.geckoterminal.com/) · [Weather by Open-Meteo](https://open-meteo.com/)
 
 ## Install and try the wallet flow
 
-Use an Android 8.0+ device with OpenGL ES 3.0. The release was tested on an Android 15 emulator. Download the [signed Platform APK](https://github.com/nrlartt/platform/releases/download/v1.0.2/platform-v1.0.2.apk) and, for emulator testing, `fakewallet-v1-release.apk` from the [official Fake Wallet release](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Install them through your emulator or with `adb`:
+Use Android 8.0 or newer with OpenGL ES 3.0 and a [compatible wallet](https://wallets.solanamobile.com/). Download the [signed Mainnet APK](https://github.com/nrlartt/platform/releases/download/v1.0.7/platform-v1.0.7.apk) on your device or install it with ADB.
 
 ```sh
-adb install fakewallet-v1-release.apk
-adb install -r platform-v1.0.2.apk
+adb install -r platform-v1.0.7.apk
 ```
 
 1. Open **Platform**, let the first snapshot load, then tap a tower or select a pool in **Radar**. In pool details, tap **Add to district**.
-2. Open **District → Connect wallet** and approve the Devnet connection in Fake Wallet. Initialize a test account in Fake Wallet first if prompted.
-3. Tap **Sign my district** and approve the message. The watchlist shows **Signed**. Editing the list clears the signature. A watchlist message can be signed with an unfunded test account.
-4. Open **Styles → Set as wallpaper** and apply a style with the Android picker. Return to **City → Add Radar widget** and confirm the launcher prompt.
+2. Open **District → Connect wallet** and approve the Solana Mainnet connection in your wallet.
+3. Tap **Sign my district** and approve the message. This off-chain signature costs no SOL. Editing the watchlist clears the signature.
+4. In **City**, switch to **Portfolio** to view priced assets. Select **Use on wallpaper** to show relative tower sizes for this session.
+5. Open **Styles → Set as wallpaper** and apply a style with the Android picker. Return to **City → Add Radar widget** and confirm the launcher prompt.
 
-Keep **Devnet** selected for Fake Wallet. On a physical Android device, you can select **Mainnet** under **Settings → Wallet network** and connect a compatible Solana wallet. The app’s optional on-chain memo flow previews the network fee before requesting approval. See the [walkthrough](docs/demo-script.md), [release checklist](docs/release-checklist.md) and [device compatibility](https://wallets.solanamobile.com/).
+An optional public memo is a separate Mainnet transaction. It requires SOL for the network fee and explicit wallet approval. See the [walkthrough](docs/demo-script.md) and [release checklist](docs/release-checklist.md).
 
 ## Wallpaper Studio
 
@@ -82,7 +85,7 @@ The skyline uses up to 40 featured pools, and Radar’s catalog uses up to 120. 
 
 ## How Solana Mobile is used
 
-- **Wallet authorization.** Seeker Connect uses Mobile Wallet Adapter to connect a supported Android wallet and approve messages. My District stores a signature for the current watchlist, account and selected network on the device. The production API publishes Digital Asset Links for Platform’s release certificate. [Mobile Wallet Adapter](https://docs.solanamobile.com/android-native/using_mobile_wallet_adapter) · [Digital Asset Links](https://platform-api-production-cffd3f9a.up.railway.app/.well-known/assetlinks.json)
+- **Wallet authorization.** Seeker Connect uses Mobile Wallet Adapter to connect a supported Android wallet and approve messages. My District stores a signature for the current watchlist, account and Mainnet identifier on the device. The production API publishes Digital Asset Links for Platform’s release certificate. [Mobile Wallet Adapter](https://docs.solanamobile.com/android-native/using_mobile_wallet_adapter) · [Digital Asset Links](https://platform-api-production-cffd3f9a.up.railway.app/.well-known/assetlinks.json)
 - **Seeker eligibility.** Platform reads Solana Mainnet account data to verify Seeker Genesis Token group and metadata pointers or an official SKR token balance. The checks control which styles can be applied. [Seeker Genesis Token](https://docs.solanamobile.com/solana-mobile-stack/seeker-genesis-token) · [SKR](https://docs.solanamobile.com/solana-mobile-stack/skr)
 - **Native Android surfaces.** A `WallpaperService` and the Compose preview share the OpenGL ES 3 renderer. Drawing pauses when the wallpaper is hidden. The widget uses Android’s AppWidget API, and WorkManager handles background refreshes.
 
@@ -96,6 +99,9 @@ flowchart LR
     Radar --> Pool
     Pool --> MWA[Seeker Connect and Mobile Wallet Adapter]
     MWA --> Wallet[Solana wallet]
+    Mainnet[Solana Mainnet RPC] --> Local[On-device portfolio matching]
+    Android --> Local
+    Local --> City
 ```
 
 See the [architecture decisions](docs/decisions.md) and [model export notes](app/src/main/assets/models/README.md) for implementation details. In the app, **Settings → Legal** contains the full [privacy policy](https://platformapp.up.railway.app/privacy.html) and [Terms of Service](https://platformapp.up.railway.app/terms.html) for offline reading.
@@ -105,3 +111,4 @@ See the [architecture decisions](docs/decisions.md) and [model export notes](app
 - **December 8, 2026.** Built the native wallpaper and 3D market scene, the CoinGecko proxy and wallet-signed watchlists.
 - **December 9–10.** Added the Radar widget, searchable pool discovery, Alpha signals, weather-driven scenes, SKR and Seeker Genesis Token eligibility, and provider-specific credits.
 - **December 11.** Released Platform with the redesigned Android interface, package identity, product site and distribution assets. Version 1.0.1 added offline legal documents. Version 1.0.2 moved the product and legal pages to `platformapp.up.railway.app`.
+- **December 12–13.** Added the opt-in Portfolio skyline, made Solana Mainnet the only wallet network, replaced the rain renderer and updated the Radar widget for compact launcher cells. Recorded the connection and off-chain signature on an Android emulator with Solana Mobile Fake Wallet.

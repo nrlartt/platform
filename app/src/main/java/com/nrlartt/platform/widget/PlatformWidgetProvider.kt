@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.work.Constraints
@@ -18,6 +17,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.nrlartt.platform.MainActivity
 import com.nrlartt.platform.R
+import com.nrlartt.platform.city.PlatformCredit
 import com.nrlartt.platform.data.CityBuilding
 import com.nrlartt.platform.data.CityRefreshWorker
 import com.nrlartt.platform.data.CitySnapshot
@@ -28,10 +28,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class PlatformWidgetProvider : AppWidgetProvider() {
@@ -104,16 +100,18 @@ class PlatformWidgetProvider : AppWidgetProvider() {
                 activity(context, requestCode = 2, Intent(Intent.ACTION_VIEW, uri, context, MainActivity::class.java).openAppTask())
             } ?: radar
             val source = creditSource(snapshot?.marketSource, observedPools, leadingPool)
+                ?: snapshot?.marketSource ?: MarketSource.CoinGecko
             return RemoteViews(context.packageName, R.layout.platform_widget).apply {
                 setOnClickPendingIntent(R.id.platform_widget_radar, radar)
                 setOnClickPendingIntent(R.id.platform_widget_pool, token)
                 setCredits(context, source)
-                val time = snapshot?.let { observedAt(it.updatedAt) }.orEmpty()
-                setTextViewText(R.id.platform_widget_time, time)
-                setViewVisibility(R.id.platform_widget_footer, if (source != null || time.isNotEmpty()) View.VISIBLE else View.GONE)
                 val rising = observedPools.count { (it.priceChange24h ?: 0.0) > 0.0 }
                 val falling = observedPools.count { (it.priceChange24h ?: 0.0) < 0.0 }
-                setTextViewText(R.id.platform_widget_breadth, context.getString(R.string.platform_widget_breadth, rising, falling))
+                setTextViewText(R.id.platform_widget_rising, context.getString(R.string.platform_widget_rising, rising))
+                setTextViewText(R.id.platform_widget_falling, context.getString(R.string.platform_widget_falling, falling))
+                val movers = rising + falling
+                setViewVisibility(R.id.platform_widget_balance, if (movers > 0) View.VISIBLE else View.GONE)
+                if (movers > 0) setProgressBar(R.id.platform_widget_balance, movers, rising, false)
                 setContentDescription(R.id.platform_widget_breadth, context.getString(R.string.platform_widget_breadth_description, rising, falling))
                 setViewVisibility(R.id.platform_widget_breadth, if (observedPools.isEmpty()) View.GONE else View.VISIBLE)
 
@@ -141,32 +139,29 @@ class PlatformWidgetProvider : AppWidgetProvider() {
             if (leadingPool != null) add(leadingPool.marketSource ?: snapshotSource)
         })
 
-        private fun RemoteViews.setCredits(context: Context, source: MarketSource?) {
+        private fun RemoteViews.setCredits(context: Context, source: MarketSource) {
             val mixed = source == MarketSource.Mixed
+            val symbol = if (source == MarketSource.CoinGecko) PlatformCredit.coinGeckoSymbol(context.assets) else null
+            setViewVisibility(R.id.platform_widget_credit_icon, if (symbol != null) View.VISIBLE else View.GONE)
+            if (symbol != null) setImageViewBitmap(R.id.platform_widget_credit_icon, symbol)
             setViewVisibility(R.id.platform_widget_credit_separator, if (mixed) View.VISIBLE else View.GONE)
             setCredit(context, R.id.platform_widget_credit_coin, MarketSource.CoinGecko, source, requestCode = 3,
-                if (mixed) R.string.platform_widget_credit_coin_short else R.string.platform_widget_credit_coin)
+                R.string.platform_widget_credit_coin)
             setCredit(context, R.id.platform_widget_credit_gt, MarketSource.GeckoTerminal, source, requestCode = 4,
                 if (mixed) R.string.platform_widget_credit_gt_short else R.string.platform_widget_credit_gt)
         }
 
         private fun RemoteViews.setCredit(
-            context: Context, view: Int, provider: MarketSource, source: MarketSource?, requestCode: Int, label: Int,
+            context: Context, view: Int, provider: MarketSource, source: MarketSource, requestCode: Int, label: Int,
         ) {
             val visible = source == provider || source == MarketSource.Mixed
             setViewVisibility(view, if (visible) View.VISIBLE else View.GONE)
             if (!visible) return
             setTextViewText(view, context.getString(label))
-            setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_SP, if (source == MarketSource.Mixed) 10f else 11f)
-            setOnClickPendingIntent(view, activity(context, requestCode, Intent(Intent.ACTION_VIEW, Uri.parse(provider.url))))
+            val link = activity(context, requestCode, Intent(Intent.ACTION_VIEW, Uri.parse(provider.url)))
+            setOnClickPendingIntent(view, link)
+            if (provider == MarketSource.CoinGecko) setOnClickPendingIntent(R.id.platform_widget_credit_icon, link)
         }
-
-        private fun observedAt(updatedAt: String): String = runCatching {
-            val now = ZonedDateTime.now()
-            val observed = Instant.parse(updatedAt).atZone(ZoneId.systemDefault())
-            val pattern = if (observed.toLocalDate() == now.toLocalDate()) "HH:mm" else "MMM d"
-            observed.format(DateTimeFormatter.ofPattern(pattern))
-        }.getOrDefault("")
 
         private fun marketColor(change: Double?) = when {
             change == null || change == 0.0 -> neutral

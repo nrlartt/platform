@@ -1,6 +1,5 @@
 package com.nrlartt.platform.city
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.SurfaceTexture
 import android.os.Build
@@ -10,6 +9,7 @@ import android.view.Surface
 import android.view.TextureView
 import android.view.View
 import android.view.ViewConfiguration
+import com.nrlartt.platform.data.PortfolioTower
 import com.nrlartt.platform.data.CityBuilding
 import com.nrlartt.platform.data.CitySnapshot
 import com.nrlartt.platform.data.LocalWeather
@@ -38,7 +38,7 @@ class CityPreviewView(context: Context) : TextureView(context), TextureView.Surf
         contentDescription = "3D market city. Drag to turn, or tap a building to open its token."
     }
 
-    fun submit(
+    internal fun submit(
         snapshot: CitySnapshot?,
         watchedTokens: Set<String> = emptySet(),
         theme: String = "market",
@@ -46,6 +46,7 @@ class CityPreviewView(context: Context) : TextureView(context), TextureView.Surf
         weather: LocalWeather? = null,
         reduceMotion: Boolean = false,
         zoneId: ZoneId? = null,
+        portfolio: List<PortfolioTower> = emptyList(),
     ) {
         val input = SceneInput(
             snapshot = snapshot,
@@ -53,8 +54,9 @@ class CityPreviewView(context: Context) : TextureView(context), TextureView.Surf
             districtBuildings = districtBuildings,
             theme = WallpaperStyle.fromKey(theme),
             weather = weather,
-            reduceMotion = reduceMotion || !ValueAnimator.areAnimatorsEnabled(),
+            reduceMotion = reduceMotion,
             zoneId = zoneId,
+            portfolio = portfolio,
         )
         if (input == this.input) return
         this.input = input

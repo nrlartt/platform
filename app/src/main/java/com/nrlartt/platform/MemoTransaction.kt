@@ -1,6 +1,7 @@
 package com.nrlartt.platform
 
 import com.funkatronics.encoders.Base58
+import com.nrlartt.platform.data.SolanaMainnet
 import com.nrlartt.platform.data.requestJson
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -21,38 +22,32 @@ internal object MemoTransaction {
     fun text(token: String?): String =
         if (token == null) "Platform: I own this district" else "Platform: visited $token"
 
-    suspend fun build(chain: String, address: String, token: String?): ByteArray = withContext(Dispatchers.IO) {
-        val rpc = when (chain) {
-            "solana:devnet" -> "https://api.devnet.solana.com"
-            "solana:mainnet" -> "https://api.mainnet-beta.solana.com"
-            else -> error("Unsupported Solana network.")
-        }
+    suspend fun build(address: String, token: String?): ByteArray = withContext(Dispatchers.IO) {
         val options = JSONObject().put("commitment", "confirmed")
         coroutineScope {
-            val balance = async { readLamports(rpc, "getBalance", JSONArray().put(address).put(options)) }
-            val blockhash = rpcResult(rpc, "getLatestBlockhash", JSONArray().put(options))
+            val balance = async { readLamports("getBalance", JSONArray().put(address).put(options)) }
+            val blockhash = rpcResult("getLatestBlockhash", JSONArray().put(options))
                 .optJSONObject("value")?.optString("blockhash")?.takeIf(String::isNotBlank)
                 ?: throw IOException("Solana did not return a recent blockhash.")
             val payload = encode(Base58.decode(address), Base58.decode(blockhash), text(token).encodeToByteArray())
             val message = payload.copyOfRange(1 + SIGNATURE_BYTES, payload.size)
-            val fee = readLamports(rpc, "getFeeForMessage", JSONArray().put(Base64.getEncoder().encodeToString(message)).put(options))
+            val fee = readLamports("getFeeForMessage", JSONArray().put(Base64.getEncoder().encodeToString(message)).put(options))
             if (balance.await() < fee) {
                 val sol = BigDecimal.valueOf(fee, 9).stripTrailingZeros().toPlainString()
-                val network = if (chain == "solana:mainnet") "Mainnet" else "Devnet"
-                throw IOException("This wallet has insufficient SOL on $network for the $sol SOL memo fee. No memo was submitted.")
+                throw IOException("This wallet has insufficient SOL on Mainnet for the $sol SOL memo fee. No memo was submitted.")
             }
             payload
         }
     }
 
-    private fun readLamports(rpc: String, method: String, params: JSONArray): Long =
-        rpcResult(rpc, method, params).optLong("value", -1L).takeIf { it >= 0L }
+    private fun readLamports(method: String, params: JSONArray): Long =
+        rpcResult(method, params).optLong("value", -1L).takeIf { it >= 0L }
             ?: throw IOException("Solana did not return the memo fee or wallet balance. Try again.")
 
-    private fun rpcResult(rpc: String, method: String, params: JSONArray): JSONObject {
+    private fun rpcResult(method: String, params: JSONArray): JSONObject {
         val request = JSONObject().put("jsonrpc", "2.0").put("id", 1).put("method", method).put("params", params)
         val response = try {
-            requestJson(rpc, request).body
+            requestJson(SolanaMainnet.RPC, request).body
         } catch (error: IOException) {
             throw IOException("Could not check the memo with Solana RPC. Try again.", error)
         } catch (error: JSONException) {

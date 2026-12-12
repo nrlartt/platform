@@ -45,8 +45,9 @@
       <section>
         <h2>Wallet connections and on-chain activity</h2>
         <p>If you connect a supported wallet, it shares your public Solana address and issues an authorization that the app can store on your device. Your wallet controls your private keys and recovery phrase. Platform uses the public address to display the connection and to check SKR and Seeker Genesis Token eligibility through the Solana mainnet RPC service. These checks read public blockchain records.</p>
-        <p>If you sign a My District message, your wallet receives the selected network, your public address and the watchlist’s token mints as part of that message. The app stores the returned signature and watchlist on your device. This message is signed off-chain.</p>
-        <p>If you use the optional memo feature, the app sends your public address and the prepared memo information to the selected Solana RPC service to check your balance and estimate the fee. Your wallet handles approval and submission. A confirmed memo, the signer’s address and the transaction details are recorded on the public Solana network, where other people may view them.</p>
+        <p>When you select Portfolio, the app uses your public address to read SOL and token balances from Solana mainnet RPC. It matches them with public prices on your device. Platform does not store balances on disk or send your holdings to the market API. If you enable the portfolio wallpaper, people who see your screen can see relative tower sizes and price movements. Returning to Market or disconnecting clears the portfolio view.</p>
+        <p>If you sign a My District message, your wallet receives the Solana Mainnet identifier, your public address and the watchlist’s token mints as part of that message. The app stores the returned signature and watchlist on your device. This message is signed off-chain.</p>
+        <p>If you use the optional memo feature, the app sends your public address and the prepared memo information to the Solana Mainnet RPC service to check your balance and estimate the fee. Your wallet handles approval and submission. A confirmed memo, the signer’s address and the transaction details are recorded on the public Solana network, where other people may view them.</p>
       </section>
 
       <section>

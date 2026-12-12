@@ -91,7 +91,6 @@ internal fun DistrictScreen(
 @Composable
 internal fun WalletScreen(
     wallet: WalletUiState,
-    settings: CitySettings,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
     onMemo: () -> Unit,
@@ -107,11 +106,11 @@ internal fun WalletScreen(
                     Glyph(PlatformTab.Wallet, Lavender, Modifier.size(19.dp))
                     Label("MOBILE WALLET ADAPTER", Lavender)
                 }
-                Tag(chainName(settings.chain).uppercase(), Lavender)
+                Tag("MAINNET", Lavender)
             }
             if (wallet.address == null) {
                 SectionTitle("Connect a wallet")
-                Text("Use a compatible wallet on your device. The Solana Mobile Fake Wallet works on an emulator.", color = Muted)
+                Text("Use a wallet that supports Solana Mainnet and Mobile Wallet Adapter.", color = Muted)
                 PrimaryButton("Connect wallet", onConnect, Modifier.fillMaxWidth(), !wallet.busy)
             } else {
                 SectionTitle("Connected")
@@ -127,11 +126,10 @@ internal fun WalletScreen(
         }
         PanelCard {
             SectionTitle("Send a memo")
-            Text("Publish a memo on ${chainName(settings.chain)}. A SOL network fee applies.", color = Muted, fontSize = 14.sp)
+            Text("Publish a memo on Mainnet. A SOL network fee applies.", color = Muted, fontSize = 14.sp)
             PrimaryButton("Sign and send memo", onMemo, Modifier.fillMaxWidth(), wallet.address != null && !wallet.busy)
             wallet.transaction?.let { signature ->
-                val suffix = if (wallet.transactionChain == "solana:devnet") "?cluster=devnet" else ""
-                TextButton(onClick = { onExplorer("https://explorer.solana.com/tx/$signature$suffix") }) {
+                TextButton(onClick = { onExplorer("https://explorer.solana.com/tx/$signature") }) {
                     Text("View transaction in Solana Explorer")
                 }
             }
@@ -146,7 +144,6 @@ internal fun SettingsScreen(
     onWallpapers: () -> Unit,
     onInterval: (Int) -> Unit,
     onReduceMotion: (Boolean) -> Unit,
-    onChain: (String) -> Unit,
     onConnectWallet: () -> Unit,
     onCheckSeeker: () -> Unit,
 ) {
@@ -184,16 +181,6 @@ internal fun SettingsScreen(
             Text("Interval while the city is visible. Android schedules background refreshes at 15 minutes or longer.",
                 color = Muted, fontSize = 13.sp)
             Credit(source = MarketSource.Mixed)
-        }
-        PanelCard {
-            SectionTitle("Wallet network")
-            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Option("Devnet", settings.chain == "solana:devnet", { onChain("solana:devnet") },
-                    enabled = !wallet.busy, modifier = Modifier.weight(1f))
-                Option("Mainnet", settings.chain == "solana:mainnet", { onChain("solana:mainnet") },
-                    enabled = !wallet.busy, modifier = Modifier.weight(1f))
-            }
-            Text("The wallet network controls where memos are sent. The city follows Solana mainnet pools.", color = Muted, fontSize = 13.sp)
         }
     }
 }

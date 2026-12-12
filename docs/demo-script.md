@@ -1,13 +1,18 @@
 # Platform walkthrough
 
-Watch the [Platform demo](https://platformapp.up.railway.app/#demo), then follow these steps on a device or emulator with the [signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.2/platform-v1.0.2.apk). For the Devnet section, install [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1) and initialize a test account if prompted.
+[Watch the demo](https://platformapp.up.railway.app/#demo) · [Install the signed APK](https://github.com/nrlartt/platform/releases/download/v1.0.7/platform-v1.0.7.apk)
 
-| Time | Chapter | Follow along |
+The recording uses an Android emulator and Solana Mobile Fake Wallet on Mainnet. The watchlist signature is an off-chain message. No SOL is required.
+
+| Time | View | Try it |
 | --- | --- | --- |
-| 0:00 | Home and lock screens | Open **Styles**, preview a scene and apply it with **Set as wallpaper**. Return to the launcher, then wake the device to see the wallpaper on the lock screen where supported. |
-| 0:30 | Widget | In **City**, tap **Add Radar widget** and confirm in the launcher. The widget displays rising and falling pool counts, the leading pool by volume and the snapshot time. Tap the title for Radar or the pool row for its details. |
-| 0:43 | Pool details and Radar | View the price history, trading activity, liquidity and available risk fields. In **Radar**, open an Alpha signal to see the observations behind it. **Explore → Find a pool** supports symbols, names, token mints and pool addresses. |
-| 0:56 | Styles and weather | Compare included styles and preview the four Seeker collection scenes. Enable **Local weather** and choose a city to see local conditions and solar times. When the selected city has snow cover, the style can reflect it in the scene. |
-| 1:22 | Connect and sign | Open **District → Connect wallet**, approve the connection on Devnet, then tap **Sign my district**. Approve the message in Fake Wallet and check the **Signed** status in Platform. Editing the watchlist clears the signature. |
+| 0:00 | Home screen | Watch window colors follow price direction. Compare tower height with trading volume and footprint with liquidity. |
+| 0:13 | Wallpaper Studio | Choose Porcelain Dawn, then use Android’s wallpaper picker. Lock screen availability depends on the device. |
+| 0:25 | Radar widget | Pin the widget from City. Tap the title for Radar or the volume leader to open its pool. |
+| 0:38 | Pool details | Inspect hourly closes and save a pool with **Add to district**. |
+| 0:46 | Market Radar | Open an Alpha signal to see the activity behind it. Search for other pools under Explore. |
+| 0:52 | Seeker and local weather | Preview the Seeker collection. Enable local weather in Styles and select a city. The recording shows rain in Istanbul. |
+| 1:12 | Connect and sign | In District, tap **Connect wallet** and review the app identity. After connecting, tap **Sign my district**, approve the message and check for **Signed**. Editing the watchlist clears the signature. |
+| 1:34 | Portfolio | Switch from Market to Portfolio. The empty test wallet has no matching holdings, so the market stays visible. For supported assets, relative value sets tower size. |
 
-The wallpaper, widget and pool views work before wallet connection. The optional on-chain memo is separate from the Devnet watchlist message shown in the walkthrough.
+The optional public memo is a separate Mainnet transaction with a network fee. It is not used in the walkthrough.

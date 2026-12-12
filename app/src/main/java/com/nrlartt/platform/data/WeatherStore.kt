@@ -61,7 +61,13 @@ class WeatherStore private constructor(private val context: Context) {
     suspend fun refreshWhileVisible() {
         while (true) {
             refresh()
-            delay(if (state.value.error == null) REFRESH_INTERVAL else RETRY_INTERVAL)
+            // Switching from the app to the launcher must not restart the full refresh delay.
+            val remaining = synchronized(lock) {
+                val interval = if (state.value.error == null) REFRESH_INTERVAL else RETRY_INTERVAL
+                val age = lastAttempt?.let { SystemClock.elapsedRealtime() - it } ?: 0L
+                (interval - age).coerceAtLeast(1_000L)
+            }
+            delay(remaining)
         }
     }
 
@@ -90,7 +96,7 @@ class WeatherStore private constructor(private val context: Context) {
                 }
             } catch (cancelled: CancellationException) {
                 synchronized(lock) {
-                    if (version == revision && state.value.weather == null) lastAttempt = null
+                    if (version == revision) lastAttempt = null
                 }
                 throw cancelled
             } catch (_: Exception) {
@@ -176,7 +182,7 @@ class WeatherStore private constructor(private val context: Context) {
 
     private fun readCurrent(selected: WeatherArea): LocalWeather {
         val coordinates = "latitude=${selected.latitude}&longitude=${selected.longitude}"
-        val observations = "current=temperature_2m,is_day,weather_code,snow_depth,snowfall&daily=sunrise,sunset"
+        val observations = "current=temperature_2m,is_day,weather_code,rain,showers,snow_depth,snowfall&daily=sunrise,sunset"
         val timing = "timeformat=unixtime&timezone=auto&past_days=1&forecast_days=2"
         return requestJson("$FORECAST?$coordinates&$observations&$timing").body.toLocalWeather().takeIf(::isRecent)
             ?: throw IOException("Current weather observation expired")
@@ -206,7 +212,7 @@ class WeatherStore private constructor(private val context: Context) {
         private const val MISSING_TEMPERATURE = Int.MIN_VALUE
         private const val FORCE_INTERVAL = 20_000L
         private const val RETRY_INTERVAL = 5 * 60_000L
-        private const val REFRESH_INTERVAL = 30 * 60_000L
+        private const val REFRESH_INTERVAL = 15 * 60_000L
         private const val MAX_CACHE_AGE = 3 * 60 * 60_000L
 
         @Volatile private var instance: WeatherStore? = null

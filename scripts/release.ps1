@@ -117,3 +117,5 @@ try {
     if ($securePassword) { $securePassword.Dispose() }
     $lock.Dispose()
 }
+
+& (Join-Path $PSScriptRoot 'verify-release.ps1') -Apk (Join-Path $project 'app/build/outputs/apk/release/app-release.apk')

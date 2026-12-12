@@ -81,9 +81,21 @@ internal fun weatherCondition(code: Int): WeatherCondition? = when (code) {
     else -> null
 }
 
+internal fun currentCondition(code: Int, rain: Double, showers: Double, snowfall: Double): WeatherCondition? {
+    val reported = weatherCondition(code)
+    // Use measured rain for ambiguous cloud/fog codes. Never override explicit snow or a storm.
+    val wet = (rain.isFinite() && rain > 0.0) || (showers.isFinite() && showers > 0.0)
+    return if (wet && !(snowfall > 0.0) &&
+        (reported == WeatherCondition.CLOUDY || reported == WeatherCondition.FOG)
+    ) WeatherCondition.RAIN else reported
+}
+
 internal fun JSONObject.toLocalWeather(): LocalWeather {
     val observed = getJSONObject("current")
-    val condition = weatherCondition(observed.getInt("weather_code")) ?: throw IOException("Unknown weather code")
+    val condition = currentCondition(
+        observed.getInt("weather_code"), observed.optDouble("rain"),
+        observed.optDouble("showers"), observed.optDouble("snowfall"),
+    ) ?: throw IOException("Unknown weather code")
     val daylight = observed.getInt("is_day")
     if (daylight !in 0..1) throw IOException("Unknown daylight state")
     val zone = weatherZone(opt("timezone") as? String)

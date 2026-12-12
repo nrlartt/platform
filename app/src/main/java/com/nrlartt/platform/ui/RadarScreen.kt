@@ -355,7 +355,7 @@ private fun RadarRefreshIcon(color: Color) {
 }
 
 @Composable
-private fun <T> RadarTabs(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+internal fun <T> RadarTabs(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
     val frame = RoundedCornerShape(15.dp)
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup()

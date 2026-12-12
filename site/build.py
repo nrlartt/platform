@@ -87,7 +87,7 @@ def build(preview: bool) -> None:
             "gallery": screens["radar"] or screens["district"],
             **screens,
         }
-        rendered = render_sections(template, sections)
+        rendered = render_sections(template.replace("{{version}}", version.group(1)), sections)
         rendered = render_sections(rendered, {"captions": demo.is_file() and captions.is_file()})
         (stage / "index.html").write_text(rendered, encoding="utf-8")
 

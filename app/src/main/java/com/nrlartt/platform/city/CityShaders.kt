@@ -65,6 +65,10 @@ internal object CityShaders {
                 float horizonMist = exp(-horizonGap * horizonGap);
                 vec3 rainInk = mix(vec3(.044, .111, .177), vec3(.44, .58, .71), daylight);
                 if (style == 7.0) rainInk = mix(rainInk, vec3(.21, .13, .116), .56);
+                // Keep pale artwork behind the highlights of the falling drops.
+                if (weather == 4.0 || weather == 5.0) {
+                    art *= 1.0 - (.16 + .10 * storm) * smoothstep(.28, .92, luminance);
+                }
                 art = mix(art, art * .66 + rainInk * (.12 + .22 * luminance), (.25 + .27 * storm) * veil);
                 art = mix(art, rainInk + vec3(.08, .10, .11), horizonMist * (.15 * veil + fog * .39 + snow * .17));
             }
@@ -451,26 +455,73 @@ internal object CityShaders {
         }
     """.trimIndent()
 
-    val precipitationFragment = """
+    // A small quad per drop keeps the streak visible on both pale and dark backgrounds.
+    // Generate positions once per vertex, independent of fragment precision and screen resolution.
+    val rainVertex = """
+        #version 300 es
+        precision highp float;
+        precision highp int;
+        uniform float uTime;
+        uniform float uAspect;
+        uniform float uPixelHeight;
+        uniform float uStorm;
+        out vec2 vLocal;
+        out float vStrength;
+
+        float sample01(uint n) {
+            n ^= n >> 16u;
+            n *= 0x7feb352du;
+            n ^= n >> 15u;
+            n *= 0x846ca68bu;
+            n ^= n >> 16u;
+            return float(n & 0xffffffu) / 16777216.0;
+        }
+
+        void main() {
+            uint seed = uint(gl_InstanceID) * 4u + 1u;
+            float depth = sample01(seed);
+            float speed = (.36 + depth * .46) * (1.0 + .27 * uStorm);
+            float travel = sample01(seed + 1u) + uTime * speed;
+            float head = 1.0 - fract(travel) * 1.06;
+            float wind = .16 + .13 * uStorm;
+            // Vary the entry point on the next pass, only once the tail has left the screen.
+            float start = sample01(seed + 2u + uint(floor(travel)) * 65537u);
+            float x = start * (uAspect + wind + .02) - wind * head - .01;
+            float across = float(gl_VertexID & 1) * 2.0 - 1.0;
+            float along = float((gl_VertexID >> 1) & 1);
+            float span = (.013 + .019 * depth + .008 * sample01(seed + 3u)) * (1.0 + .24 * uStorm);
+            float radius = max(1.65 * uPixelHeight, .00082 + .00092 * depth);
+            vec2 pos = vec2(x + across * radius - wind * along * span, head + along * span);
+            gl_Position = vec4(pos.x / uAspect * 2.0 - 1.0, pos.y * 2.0 - 1.0, 0.0, 1.0);
+            vLocal = vec2(across, along);
+            vStrength = .42 + .48 * depth;
+        }
+    """.trimIndent()
+
+    val rainFragment = """
+        #version 300 es
+        precision highp float;
+        in vec2 vLocal;
+        in float vStrength;
+        out vec4 frag;
+        void main() {
+            float trail = smoothstep(0.0, .075, vLocal.y) * (1.0 - smoothstep(.16, 1.0, vLocal.y));
+            float core = 1.0 - smoothstep(.18, .65, abs(vLocal.x + .14));
+            float edge = 1.0 - smoothstep(.45, 1.0, abs(vLocal.x));
+            vec3 tint = mix(vec3(.04, .12, .22), vec3(.88, .96, 1.0), core);
+            frag = vec4(tint, vStrength * trail * max(core, .42 * edge));
+        }
+    """.trimIndent()
+
+    val snowFragment = """
         #version 300 es
         precision highp float;
         uniform float uTime;
         uniform float uAspect;
-        uniform float uFallingSnow;
-        uniform vec4 uAtmosphere;
         in vec2 vUv;
         out vec4 frag;
         float random(vec2 cell) {
             return fract(sin(dot(cell, vec2(7.16, 31.3))) * 402.1);
-        }
-        float rainLayer(vec2 uv, float strength) {
-            vec2 p = vec2(uv.x + uv.y * .21, uv.y + uTime * mix(.64, .87, strength)) * vec2(62.0, 13.0);
-            vec2 id = floor(p);
-            float chance = random(id);
-            vec2 t = fract(p);
-            float shape = (1.0 - smoothstep(.018, .072, abs(t.x - fract(chance * 13.0)))) *
-                smoothstep(.19, .49, t.y) * (1.0 - smoothstep(.60, .83, t.y));
-            return shape * step(mix(.86, .75, strength), chance);
         }
         float snowLayer(vec2 uv, float cells, float speed, float layer) {
             vec2 p = vec2(uv.x + sin(uv.y * 6.0 + layer + uTime * .44) * .042,
@@ -484,14 +535,9 @@ internal object CityShaders {
         }
         void main() {
             vec2 uv = vec2(vUv.x * uAspect, vUv.y);
-            if (uFallingSnow > .5) {
-                float flakes = snowLayer(uv, 28.0, .078, 1.0) * .48;
-                flakes += snowLayer(uv + .38, 17.0, .113, 8.0) * .53;
-                frag = vec4(.79, .89, 1.0, min(.68, flakes));
-            } else {
-                float storm = uAtmosphere.y == 5.0 ? 1.0 : 0.0;
-                frag = vec4(.56, .75, .92, rainLayer(uv, storm) * mix(.23, .36, storm));
-            }
+            float flakes = snowLayer(uv, 28.0, .078, 1.0) * .48;
+            flakes += snowLayer(uv + .38, 17.0, .113, 8.0) * .53;
+            frag = vec4(.79, .89, 1.0, min(.68, flakes));
         }
     """.trimIndent()
 

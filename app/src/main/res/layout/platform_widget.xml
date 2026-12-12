@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Only the two market rows shrink when the launcher gives us a short cell. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -10,163 +11,146 @@
         android:background="@drawable/platform_widget_panel"
         android:orientation="vertical"
         android:paddingHorizontal="10dp"
-        android:paddingVertical="@dimen/platform_widget_inset_vertical">
+        android:paddingVertical="3dp">
 
         <LinearLayout
             android:id="@+id/platform_widget_radar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="21dp"
+            android:layout_weight="0.42"
             android:gravity="center_vertical"
-            android:minHeight="@dimen/platform_widget_header_height"
             android:orientation="horizontal">
 
             <ImageView
                 android:layout_width="15dp"
-                android:layout_height="15dp"
+                android:layout_height="match_parent"
                 android:importantForAccessibility="no"
                 android:src="@drawable/platform_mark" />
 
             <TextView
+                style="@style/WidgetLabel"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
+                android:autoSizeMaxTextSize="14sp"
                 android:text="@string/platform_widget_brand"
-                android:textColor="#F6F2FF"
-                android:textSize="13sp" />
+                android:textColor="#FCFAFF" />
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/platform_widget_breadth"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#7ADBBC"
-                android:textSize="11sp" />
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="yes"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/platform_widget_rising"
+                    style="@style/WidgetLabel"
+                    android:layout_width="27dp"
+                    android:gravity="end|center_vertical"
+                    android:importantForAccessibility="no"
+                    android:textColor="#80E6C6" />
+
+                <ProgressBar
+                    android:id="@+id/platform_widget_balance"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="34dp"
+                    android:layout_height="4dp"
+                    android:layout_marginHorizontal="5dp"
+                    android:importantForAccessibility="no"
+                    android:indeterminate="false"
+                    android:progressDrawable="@drawable/platform_widget_balance" />
+
+                <TextView
+                    android:id="@+id/platform_widget_falling"
+                    style="@style/WidgetLabel"
+                    android:layout_width="27dp"
+                    android:importantForAccessibility="no"
+                    android:textColor="#FFADA6" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/platform_widget_pool"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/platform_widget_row_gap"
+            android:layout_height="25dp"
+            android:layout_weight="0.58"
             android:background="@drawable/platform_widget_pool_chip"
             android:gravity="center_vertical"
-            android:minHeight="@dimen/platform_widget_pool_height"
             android:orientation="horizontal"
-            android:paddingHorizontal="6dp">
+            android:paddingHorizontal="7dp">
 
             <TextView
                 android:id="@+id/platform_widget_pool_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/WidgetLabel"
+                android:layout_width="43dp"
                 android:layout_marginEnd="5dp"
-                android:includeFontPadding="false"
-                android:maxLines="1"
+                android:autoSizeMaxTextSize="10sp"
                 android:text="@string/platform_widget_top_pool"
-                android:textColor="#C1B9D6"
-                android:textSize="11sp" />
+                android:textColor="#CDC3FC"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/platform_widget_symbol"
+                style="@style/WidgetLabel"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="10dp"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
                 android:text="@string/platform_widget_no_pool"
-                android:textColor="#F6F2FF"
-                android:textSize="12sp" />
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/platform_widget_change"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
+                style="@style/WidgetLabel"
+                android:layout_width="65dp"
+                android:layout_marginStart="3dp"
+                android:autoSizeMaxTextSize="13sp"
+                android:gravity="end|center_vertical"
                 android:textColor="#F6F2FF"
-                android:textSize="11sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:importantForAccessibility="no"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/platform_widget_arrow"
-                android:textColor="#B6A6FF"
-                android:textSize="11sp" />
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/platform_widget_footer"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/platform_widget_row_gap"
+            android:layout_height="17dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone">
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/platform_widget_credit_coin"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-condensed"
-                    android:includeFontPadding="false"
-                    android:textColor="#C1B9D6"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/platform_widget_credit_separator"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:importantForAccessibility="no"
-                    android:includeFontPadding="false"
-                    android:paddingHorizontal="3dp"
-                    android:text="@string/platform_widget_credit_separator"
-                    android:textColor="#C1B9D6"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/platform_widget_credit_gt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-condensed"
-                    android:includeFontPadding="false"
-                    android:textColor="#C1B9D6"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
-            </LinearLayout>
+            <ImageView
+                android:id="@+id/platform_widget_credit_icon"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="4dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
 
             <TextView
-                android:id="@+id/platform_widget_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="#C1B9D6"
-                android:textSize="11sp" />
+                android:id="@+id/platform_widget_credit_coin"
+                style="@style/WidgetLabel.Credit"
+                android:layout_weight="1.8"
+                android:text="@string/platform_widget_credit_coin" />
+
+            <TextView
+                android:id="@+id/platform_widget_credit_separator"
+                style="@style/WidgetLabel"
+                android:layout_width="8dp"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="@string/platform_widget_credit_separator"
+                android:textColor="#C8C4DF"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/platform_widget_credit_gt"
+                style="@style/WidgetLabel.Credit"
+                android:layout_weight="1"
+                android:text="@string/platform_widget_credit_gt"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

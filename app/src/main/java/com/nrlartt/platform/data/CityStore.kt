@@ -39,6 +39,7 @@ import java.util.concurrent.TimeUnit
 class CityStore private constructor(private val context: Context) {
     private val baseUrl = BuildConfig.PLATFORM_PROXY_URL.trim().trimEnd('/')
     private val preferences = context.getSharedPreferences("platform", Context.MODE_PRIVATE)
+        .also { SolanaMainnet.migrate(context, it) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val cityCache = AtomicFile(File(context.filesDir, "city-snapshot.json"))
     private val districtCache = AtomicFile(File(context.filesDir, "district-snapshot.json"))
@@ -56,6 +57,7 @@ class CityStore private constructor(private val context: Context) {
     private var districtLastTokens = emptyList<String>()
     private var seekerCheck = 0L
 
+    internal val portfolio = PortfolioSession(read = { owner -> PortfolioReader.read(this, owner) })
     private val mutableSnapshot = MutableStateFlow<CitySnapshot?>(null)
     val snapshot = mutableSnapshot.asStateFlow()
     private val mutableRefreshStatus = MutableStateFlow(CityRefreshStatus())
@@ -267,7 +269,7 @@ class CityStore private constructor(private val context: Context) {
     /** Sign the exact message before saving it. Any edit to the watchlist invalidates that signature. */
     fun districtMessage(walletAddress: String): String = buildString {
         appendLine("I own this district")
-        appendLine("Platform • ${settings.value.chain}")
+        appendLine("Platform • ${SolanaMainnet.CHAIN}")
         appendLine("Wallet $walletAddress")
         append("Tokens ${district.value.tokens.sorted().joinToString(", ")}")
     }
@@ -284,27 +286,16 @@ class CityStore private constructor(private val context: Context) {
     fun updateSettings(
         theme: String = settings.value.theme,
         refreshMinutes: Int = settings.value.refreshMinutes,
-        chain: String = settings.value.chain,
     ) {
         val changedInterval = synchronized(preferences) {
             val previous = settings.value
-            val nextChain = chain.takeIf { it == "solana:devnet" || it == "solana:mainnet" } ?: previous.chain
-            val chainChanged = nextChain != previous.chain
-            val seekerUnlocked = previous.seekerUnlocked && !chainChanged
             val style = WallpaperStyle.fromKey(theme)
             val next = previous.copy(
-                theme = theme.takeIf { style.key == it && style.isAvailable(seekerUnlocked) } ?: previous.theme,
+                theme = theme.takeIf { style.key == it && style.isAvailable(previous.seekerUnlocked) } ?: previous.theme,
                 refreshMinutes = refreshMinutes.takeIf { it in REFRESH_INTERVALS } ?: previous.refreshMinutes,
-                chain = nextChain,
-                seekerUnlocked = seekerUnlocked,
             )
             if (previous == next) return
-            preferences.edit().putString("theme", next.theme).putInt("refresh", next.refreshMinutes)
-                .putString("chain", next.chain).apply()
-            if (chainChanged) {
-                clearSeeker()
-                if (district.value.signature != null) saveDistrict(district.value.copy(signedBy = null, signature = null))
-            }
+            preferences.edit().putString("theme", next.theme).putInt("refresh", next.refreshMinutes).apply()
             mutableSettings.value = next
             previous.refreshMinutes != next.refreshMinutes
         }
@@ -324,10 +315,9 @@ class CityStore private constructor(private val context: Context) {
         mutableSettings.value = current.copy(reduceMotion = enabled)
     }
 
-    suspend fun verifySeeker(walletAddress: String, chain: String = settings.value.chain): SeekerAccess {
+    suspend fun verifySeeker(walletAddress: String): SeekerAccess {
         val unavailable = SeekerAccess(SeekerStatus.UNAVAILABLE, SeekerStatus.UNAVAILABLE)
         val check = synchronized(preferences) {
-            if (chain != settings.value.chain) return unavailable
             if (!solanaAddress.matches(walletAddress)) {
                 clearSeeker()
                 return unavailable
@@ -389,7 +379,6 @@ class CityStore private constructor(private val context: Context) {
     private fun readSettings(): CitySettings = CitySettings(
         theme = WallpaperStyle.fromKey(preferences.getString("theme", null)).key,
         refreshMinutes = preferences.getInt("refresh", 5).takeIf { it in REFRESH_INTERVALS } ?: 5,
-        chain = preferences.getString("chain", null)?.takeIf { it == "solana:mainnet" } ?: "solana:devnet",
         seekerUnlocked = preferences.getString("seekerWallet", null)?.let(solanaAddress::matches) == true,
         localWeatherEnabled = preferences.getBoolean("localWeather", false),
         reduceMotion = preferences.getBoolean("reduceMotion", false),

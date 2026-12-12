@@ -39,7 +39,8 @@ internal class CityRenderer(context: Context, private val wallpaper: Boolean) {
     private lateinit var sky: Program
     private lateinit var backdrop: BackdropTexture
     private lateinit var sparks: Program
-    private lateinit var precipitation: Program
+    private lateinit var rain: Program
+    private lateinit var snow: Program
     @Volatile private var activity: CityActivityOverlay? = null
     private lateinit var blocks: MeshBatch
     private lateinit var buildings: MeshBatch
@@ -72,7 +73,8 @@ internal class CityRenderer(context: Context, private val wallpaper: Boolean) {
         sky = Program(CityShaders.screenVertex, CityShaders.skyFragment)
         backdrop = BackdropTexture(assets)
         sparks = Program(CityShaders.sparksVertex, CityShaders.sparksFragment)
-        precipitation = Program(CityShaders.screenVertex, CityShaders.precipitationFragment)
+        rain = Program(CityShaders.rainVertex, CityShaders.rainFragment)
+        snow = Program(CityShaders.screenVertex, CityShaders.snowFragment)
         activity = CityActivityOverlay(density, wallpaper)
         blocks = MeshBatch(GltfMesh.cube())
         buildings = MeshBatch(GltfMesh.load(assets, "tower"))
@@ -89,7 +91,7 @@ internal class CityRenderer(context: Context, private val wallpaper: Boolean) {
         glViewport(0, 0, this.width, this.height)
     }
 
-    fun draw() {
+    fun draw(reduceMotion: Boolean) {
         val input = source
         if (input !== preparedFor) {
             val newGeometry = CityScene.build(input)
@@ -106,18 +108,18 @@ internal class CityRenderer(context: Context, private val wallpaper: Boolean) {
         val now = SystemClock.uptimeMillis()
         val dt = (now - previousFrame).coerceIn(0, FRAME_INTERVAL_MS * 2) / 1000f
         previousFrame = now
-        if (!input.reduceMotion) elapsed += dt
-        orbitShift = if (input.reduceMotion) {
+        if (!reduceMotion) elapsed += dt
+        orbitShift = if (reduceMotion) {
             if (wallpaper) 0f else parallax
         } else orbitShift + (parallax - orbitShift) * min(1f, dt * 5f)
-        val time = if (input.reduceMotion) 0f else elapsed
+        val time = if (reduceMotion) 0f else elapsed
         val angle = .59f + time * .011f + orbitShift * .42f
         val aspect = width.toFloat() / height
         val displayedCredit = platformCreditSource.takeIf { platformCreditTexture != 0 }
         val atmosphere = frame.atmosphere
         val clock = currentCalendar(input.weather, input.zoneId)
         matrices.update(angle, aspect, wallpaper, atmosphere.theme)
-        val cue = activity?.cue(elapsed, matrices.camera, width, height)
+        val cue = if (reduceMotion) null else activity?.cue(elapsed, matrices.camera, width, height)
         glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT)
 
         glDisable(GL_DEPTH_TEST)
@@ -164,17 +166,27 @@ internal class CityRenderer(context: Context, private val wallpaper: Boolean) {
         sparks.matrix("uProjection", matrices.camera)
         sparks.value("uTime", time)
         sparks.value("uPointScale", min(width, height) / 14f)
-        if (!input.reduceMotion) particles.draw()
+        if (!reduceMotion) particles.draw()
 
         if (atmosphere.fallingSnow || atmosphere.weather in rainConditions) {
             glDisable(GL_DEPTH_TEST)
-            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
-            precipitation.use()
-            precipitation.atmosphere(atmosphere, clock)
-            precipitation.value("uFallingSnow", if (atmosphere.fallingSnow) 1f else 0f)
-            precipitation.value("uTime", time)
-            precipitation.value("uAspect", aspect)
-            screen()
+            glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA)
+            if (atmosphere.fallingSnow) {
+                snow.use()
+                snow.value("uTime", time)
+                snow.value("uAspect", aspect)
+                screen()
+            } else {
+                val storm = atmosphere.weather == SceneWeather.Storm
+                rain.use()
+                rain.value("uTime", time)
+                rain.value("uAspect", aspect)
+                rain.value("uPixelHeight", 1f / height)
+                rain.value("uStorm", if (storm) 1f else 0f)
+                glBindVertexArray(screenVao)
+                glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, rainDropCount(aspect, storm))
+                glBindVertexArray(0)
+            }
             glEnable(GL_DEPTH_TEST)
         }
         activity?.let { overlay ->
@@ -187,7 +199,8 @@ internal class CityRenderer(context: Context, private val wallpaper: Boolean) {
         }
         glDisable(GL_BLEND)
         glDepthMask(true)
-        picking = PickingFrame(matrices.camera.copyOf(), width, height, frame.picks, displayedCredit)
+        val targets = if (wallpaper && input.portfolio.isNotEmpty()) emptyList() else frame.picks
+        picking = PickingFrame(matrices.camera.copyOf(), width, height, targets, displayedCredit)
     }
 
     private fun updatePlatformCredit(source: MarketSource?) {
@@ -434,6 +447,12 @@ internal class CityRenderer(context: Context, private val wallpaper: Boolean) {
     }
 
     companion object {
+        // Include drops just outside the viewport that drift in with the wind.
+        internal fun rainDropCount(aspect: Float, storm: Boolean): Int {
+            val coverage = aspect + if (storm) .31f else .18f
+            return (coverage * if (storm) 920 else 640).toInt().coerceIn(96, 2400)
+        }
+
         private val rainConditions = setOf(SceneWeather.Rain, SceneWeather.Storm)
 
         private fun attribute(index: Int, size: Int, stride: Int, offset: Int) {

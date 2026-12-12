@@ -64,7 +64,7 @@ internal object PlatformCredit {
     }
 
     // Color CG Symbol from the official CoinGecko Brand Kit, reduced in resolution.
-    private fun coinGeckoSymbol(assets: AssetManager): Bitmap? = try {
+    fun coinGeckoSymbol(assets: AssetManager): Bitmap? = try {
         assets.open("branding/coingecko-symbol.png").use { BitmapFactory.decodeStream(it) }
     } catch (error: IOException) {
         Log.w("Platform", "Platform attribution asset could not be loaded", error)
